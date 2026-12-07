@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Data;
 using System.Data.OleDb;
 using System.Data.SqlClient;
@@ -105,6 +106,66 @@ public partial class PVTAdmissionApproveStatus : System.Web.UI.Page
             ScriptManager.RegisterClientScriptBlock(this, this.GetType(), "", "alert('Edit ABC_ID: " + abcId + "')", true);
 
         }
+
+        if (e.CommandName == "UpdateRow")
+        {
+            try
+            {
+                int rowIndex = Convert.ToInt32(e.CommandArgument);
+                GridViewRow row = grid_product.Rows[rowIndex];
+                 
+                string REGISTRATION_ID = grid_product.DataKeys[rowIndex].Value.ToString();
+                 
+                TextBox txtFeesDifference = (TextBox)row.FindControl("txtFeesDifference");
+                TextBox txtSettlementDate = (TextBox)row.FindControl("txtSettlementDate");
+                DropDownList ddlSettlementStatus = (DropDownList)row.FindControl("ddlSettlementStatus");
+                DropDownList ddlSettlementMode = (DropDownList)row.FindControl("ddlSettlementMode");
+                 
+                decimal feesDiff;
+                object feesDiffParam = decimal.TryParse(txtFeesDifference.Text.Trim(), out feesDiff)? (object)feesDiff: DBNull.Value;
+                 
+                DateTime settlementDate;
+                object settlementDateParam = DateTime.TryParse(txtSettlementDate.Text.Trim(), out settlementDate)? (object)settlementDate: DBNull.Value;
+                 
+                object settlementStatusParam = string.IsNullOrEmpty(ddlSettlementStatus.SelectedValue)? (object)DBNull.Value: ddlSettlementStatus.SelectedValue;
+
+                object settlementModeParam = string.IsNullOrEmpty(ddlSettlementMode.SelectedValue)? (object)DBNull.Value: ddlSettlementMode.SelectedValue;
+
+                string query = @"
+                UPDATE PVT_ADMISSION_SEMESTER
+                SET 
+                    FEES_DIFFERENCE_AMOUNT = @FEES_DIFFERENCE_AMOUNT,
+                    SETTLEMENT_DATE = @SETTLEMENT_DATE,
+                    SETTLEMENT_STATUS = @SETTLEMENT_STATUS,
+                    SETTLEMENT_MODE = @SETTLEMENT_MODE
+                WHERE REGISTRATION_ID = @REGISTRATION_ID";
+
+                using (SqlConnection conn = new SqlConnection(Connection.My_Connection()))
+                using (SqlCommand cmd = new SqlCommand(query, conn))
+                {
+                    cmd.Parameters.Add("@FEES_DIFFERENCE_AMOUNT", SqlDbType.Decimal).Value = feesDiffParam;
+                    cmd.Parameters.Add("@SETTLEMENT_DATE", SqlDbType.Date).Value = settlementDateParam;
+                    cmd.Parameters.Add("@SETTLEMENT_STATUS", SqlDbType.VarChar, 50).Value = settlementStatusParam;
+                    cmd.Parameters.Add("@SETTLEMENT_MODE", SqlDbType.VarChar, 50).Value = settlementModeParam;
+                    cmd.Parameters.Add("@REGISTRATION_ID", SqlDbType.VarChar, 50).Value = REGISTRATION_ID;
+
+                    conn.Open();
+                    int rowsAffected = cmd.ExecuteNonQuery();
+
+                    if (rowsAffected > 0)
+                    { 
+                        btn_search_Click(null, EventArgs.Empty);
+
+                        ScriptManager.RegisterClientScriptBlock( this, this.GetType(), "", "alert('Record updated successfully.');", true);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ScriptManager.RegisterClientScriptBlock( this, this.GetType(),  "", "alert('Error : " + ex.Message.Replace("'", "\\'") + "');", true);
+            }
+        }
+
     }
 
     protected void grid_product_PG_RowCommand(object sender, GridViewCommandEventArgs e)
@@ -276,7 +337,7 @@ public partial class PVTAdmissionApproveStatus : System.Web.UI.Page
         }
     }
 
-
+    
 
     protected void btnExportExcel_Click(object sender, EventArgs e)
     {

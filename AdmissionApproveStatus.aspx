@@ -66,7 +66,7 @@
                 <div class="col-md-12">
                     <div id="advanced-table">
                         <div class="table-responsive" style="width: 100%; font-size: 10px; height: 600px; overflow-x: auto; border-radius: 5px;" tabindex="0">
-                            <asp:GridView ID="grid_product" runat="server" AutoGenerateColumns="False" Width="100%" GridLines="None" DataKeyNames="ABC_ID"
+                            <asp:GridView ID="grid_product" runat="server" AutoGenerateColumns="False" Width="100%" GridLines="None" DataKeyNames="REGISTRATION_ID,ABC_ID"
                                 EmptyDataText="No Record Found" OnRowCommand="grid_product_RowCommand"
                                 CssClass="table table-bordered table-vcenter text-nowrap" HeaderStyle-CssClass="bg-azure-lt text-white">
 
@@ -79,6 +79,7 @@
                                         </ItemTemplate>
                                     </asp:TemplateField>
 
+                                    <asp:BoundField DataField="REGISTRATION_ID" HeaderText="REGISTRATION ID" />
                                     <asp:BoundField DataField="ABC_ID" HeaderText="ABC Id" />
 
                                     <asp:TemplateField HeaderText="Name">
@@ -145,6 +146,56 @@
                                     </asp:TemplateField>
 
                                     <asp:BoundField DataField="FEES_DATE" HeaderText="FEES_DATE" />
+                                                                                                            <asp:TemplateField HeaderText="Fees Difference Amount">
+                                        <ItemTemplate>
+                                            <asp:TextBox ID="txtFeesDifference" runat="server"
+                                                Text='<%# Eval("FEES_DIFFERENCE_AMOUNT") %>'
+                                                CssClass="form-control">
+</asp:TextBox>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+
+                                    <asp:TemplateField HeaderText="Settlement Date">
+                                        <ItemTemplate>
+                                            <asp:TextBox ID="txtSettlementDate" runat="server"
+                                                Text='<%# Eval("SETTLEMENT_DATE", "{0:yyyy-MM-dd}") %>'
+                                                CssClass="form-control"
+                                                TextMode="Date">
+</asp:TextBox>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+
+                                    <asp:TemplateField HeaderText="Settlement Status">
+                                        <ItemTemplate>
+                                            <asp:DropDownList ID="ddlSettlementStatus" runat="server"
+                                                CssClass="form-select"
+                                                SelectedValue='<%# string.IsNullOrEmpty(Convert.ToString(Eval("SETTLEMENT_STATUS"))) ? "" : Eval("SETTLEMENT_STATUS").ToString() %>'>
+                                                <asp:ListItem Text="Select" Value=""></asp:ListItem>
+                                                <asp:ListItem Text="Pending" Value="PENDING"></asp:ListItem>
+                                                <asp:ListItem Text="Settled" Value="SETTLED"></asp:ListItem>
+                                            </asp:DropDownList>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+
+                                    <asp:TemplateField HeaderText="Settlement Status">
+                                        <ItemTemplate>
+                                            <asp:DropDownList ID="ddlSettlementMode" runat="server"
+                                                CssClass="form-select"
+                                                SelectedValue='<%# string.IsNullOrEmpty(Convert.ToString(Eval("SETTLEMENT_MODE"))) ? "" : Eval("SETTLEMENT_MODE").ToString() %>'>
+                                                <asp:ListItem Text="Select" Value=""></asp:ListItem>
+                                                <asp:ListItem Text="Online" Value="Online"></asp:ListItem>
+                                                <asp:ListItem Text="Ofline" Value="Ofline"></asp:ListItem>
+                                            </asp:DropDownList>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+                                    <asp:TemplateField HeaderText="Action">
+                                        <ItemTemplate>
+                                            <asp:LinkButton ID="btnUpdateRow" runat="server"
+                                                CommandName="UpdateRow"
+                                                CommandArgument='<%# Container.DataItemIndex %>'
+                                                CssClass="btn btn-sm btn-primary"> Update </asp:LinkButton>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
                                     <asp:BoundField DataField="DOCUMENT_VERIFY_BY" HeaderText="Verified By" />
 
                                 </Columns>
@@ -221,7 +272,7 @@
                                             </span>
                                         </ItemTemplate>
                                     </asp:TemplateField>
-
+                                                                        
                                     <asp:BoundField DataField="DOCUMENT_VERIFY_BY" HeaderText="Verified By" />
 
                                 </Columns>
