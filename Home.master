@@ -1,0 +1,396 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeFile="Home.master.cs" Inherits="Home" %>
+
+<%@ Register Assembly="AjaxControlToolkit" Namespace="AjaxControlToolkit" TagPrefix="asp" %>
+<%@ Import Namespace="System.Data" %>
+<%@ Import Namespace="System.Data.SqlClient" %>
+<!DOCTYPE html>
+
+<html>
+<head runat="server">
+    <title>E-Campus Indira Gandhi Govt. Arts & Commerce College, Vaishali Nagar Bhilai, Distt.- Durg, C.G.</title>
+    <meta name='robots' content='max-image-preview:large' />
+    <meta name="generator" content="Indira Gandhi Govt. Arts & Commerce College, Vaishali Nagar Bhilai, Distt.- Durg, C.G." />
+    <meta name="msapplication-TileImage" content="https://www.iggcv.com/images/favicon.png" />
+    <meta name="keywords" content="Indira Gandhi Govt Post Graduate College, Vaishali Nagar, Bhilai | Govt College Vaishali Nagar, Bhilai" />
+    <meta name="description" content="वैशालीनगर व आसपास के क्षेत्र के विद्यार्थियों को उच्चशिक्षा हेतु क्षेत्र में बढ़ती हुई आवश्यकताओं को देखते हुए वैशालीनगर भिलाई में शासकीय महाविद्यालय की स्थापना 12/7/1989 को की गई है।
+    वर्तमान में लगभग 11 एकड़ जमीन पर स्वनिर्मित भवन में चारों संकायों कला, वाणिज्य, विज्ञान तथा गृह विज्ञान में स्नातक स्तर पर अध्ययन अध्यापन का कार्य सुचारु रूप से संचालित हो रहा है। महाविद्यालय में कुल प्रायः एक हज़ार छात्र-छात्राएँ अध्ययन कर अपने उच्च शिक्षा के सपनों को साकार कर रहे हैं। यह महाविद्यालय पं.रविशंकर शुक्ल विश्वविद्यालय रायपुर से समबद्ध है।" />
+    <meta name="author" content="Indira Gandhi Govt Arts &amp; commerce College, Vaishali Nagar, Bhilai make by Ravi Solutions" />
+    <meta property="og:locale" content="india" />
+    <meta property="og:type" content="website-https://www.iggcv.com/" />
+    <meta property="og:title" content="Indira Gandhi Govt Arts &amp; commerce College, Vaishali Nagar, Bhilai | Govt College Vaishali Nagar, Bhilai" />
+    <meta property="og:description" content="वैशालीनगर व आसपास के क्षेत्र के विद्यार्थियों को उच्चशिक्षा हेतु क्षेत्र में बढ़ती हुई आवश्यकताओं को देखते हुए वैशालीनगर भिलाई में शासकीय महाविद्यालय की स्थापना 12/7/1989 को की गई है।
+    वर्तमान में लगभग 11 एकड़ जमीन पर स्वनिर्मित भवन में चारों संकायों कला, वाणिज्य, विज्ञान तथा गृह विज्ञान में स्नातक स्तर पर अध्ययन अध्यापन का कार्य सुचारु रूप से संचालित हो रहा है। महाविद्यालय में कुल प्रायः एक हज़ार छात्र-छात्राएँ अध्ययन कर अपने उच्च शिक्षा के सपनों को साकार कर रहे हैं। यह महाविद्यालय पं.रविशंकर शुक्ल विश्वविद्यालय रायपुर से समबद्ध है।" />
+    <meta property="og:url" content="https://www.iggcv.com/" />
+    <meta property="og:site_name" content="Indira Gandhi Govt Arts &amp; commerce College, Vaishali Nagar, Bhilai | Govt College Vaishali Nagar, Bhilai" />
+    <meta property="og:image" content="https://www.iggcv.com/images/favicon.png" />
+
+    <!-- FAVICONS ICON ============================================= -->
+    <link rel="shortcut icon" type="image/x-icon" href="images/favicon.png" />
+    <!-- Meta -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="author" content="codedthemes" />
+
+    <link rel="icon" href="assets/images/favicon.ico" type="image/x-icon" />
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+    <!-- END META -->
+
+    <!-- BEGIN GLOBAL MANDATORY STYLES -->
+    <link href="dist/css/tabler.min.css" rel="stylesheet" />
+    <!-- END GLOBAL MANDATORY STYLES -->
+
+    <!-- BEGIN PLUGINS STYLES -->
+    <link href="dist/css/tabler-flags.min.css" rel="stylesheet" />
+    <link href="dist/css/tabler-socials.min.css" rel="stylesheet" />
+    <link href="dist/css/tabler-payments.min.css" rel="stylesheet" />
+    <link href="dist/css/tabler-vendors.min.css" rel="stylesheet" />
+    <link href="dist/css/tabler-marketing.min.css" rel="stylesheet" />
+    <link href="dist/css/tabler-themes.min.css" rel="stylesheet" />
+    <!-- END PLUGINS STYLES -->
+
+    <!-- BEGIN DEMO STYLES -->
+    <link href="preview/css/demo.min.css" rel="stylesheet" />
+    <!-- END DEMO STYLES -->
+    <style>
+        .btn-xs {
+            padding: 2px 2px;
+            font-size: 10px;
+            line-height: 1.2;
+            border-radius: 3px;
+        }
+    </style>
+    <asp:ContentPlaceHolder ID="head" runat="server">
+    </asp:ContentPlaceHolder>
+</head>
+<body>
+
+    <form id="form1" runat="server" class="page" novalidate>
+          
+        <%
+            DataTable dt_admin = new DataTable();
+            if (Session["admin"] != null)
+            {
+                dt_admin = Session["admin"] as DataTable;
+            }
+            else
+            {
+                Response.Redirect("adminlogin.aspx");
+            }
+        %>
+        <a href="#content" class="visually-hidden-focusable skip-link">Skip to main content</a>
+
+
+
+
+
+        <!-- BEGIN SIDEBAR -->
+        <aside class="navbar navbar-vertical navbar-expand-lg">
+            <div class="container-fluid">
+                <!-- BEGIN NAVBAR TOGGLER -->
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu" aria-expanded="false" aria-label="Toggle sidebar navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <!-- END NAVBAR TOGGLER -->
+
+                <!-- BEGIN NAVBAR LOGO -->
+                <div class="navbar-brand navbar-brand-autodark">
+                    <a href="AdminDashboard.aspx" aria-label="Tabler">E-CAMPUS
+                    </a>
+                    <button type="button" class="btn btn-action btn-sm d-none d-lg-inline-flex" data-bs-toggle="sidebar-folded" aria-pressed="false" aria-label="Pin sidebar">
+                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon">
+                            <path d="M15 4.5l-4 4l-4 1.5l-1.5 1.5l7 7l1.5 -1.5l1.5 -4l4 -4" />
+                            <path d="M9 15l-4.5 4.5" />
+                            <path d="M14.5 4l5.5 5.5" />
+                        </svg>
+                    </button>
+                </div>
+                <!-- END NAVBAR LOGO -->
+
+                <!-- BEGIN SIDEBAR USER -->
+                <div class="navbar-footer">
+                    <!-- PRIFILE SIDE-->
+                    <ul class="navbar-nav">
+                        <li class="nav-item dropup">
+                            <a href="#" class="nav-link" data-bs-toggle="dropdown" aria-label="Open user menu">
+                                <span style="background-image: url(images/favicon.png)" class="avatar avatar-sm"></span>
+                                <div class="nav-link-title">
+                                    <asp:Label ID="lbl_name" runat="server"></asp:Label>
+
+                                    <div class="small text-secondary">
+                                        <asp:Label ID="lbl_type" runat="server" />
+                                    </div>
+                                </div>
+                            </a>
+                            <div class="dropdown-menu">
+                                <a class="dropdown-item" href="AdminDashboard.aspx">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon dropdown-item-icon">
+                                        <path d="M10 3.2a9 9 0 1 0 10.8 10.8a1 1 0 0 0 -1 -1h-6.8a2 2 0 0 1 -2 -2v-7a.9 .9 0 0 0 -1 -.8" />
+                                        <path d="M15 3.5a9 9 0 0 1 5.5 5.5h-4.5a1 1 0 0 1 -1 -1v-4.5" />
+                                    </svg>
+                                    Dashboard</a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" href="FacultyChangePassword.aspx">Change Password</a>
+                                <asp:LinkButton ID="lnkLogout" CssClass="dropdown-item" runat="server" OnClick="lnkLogout_Click">Logout </asp:LinkButton>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <!-- END SIDEBAR USER -->
+
+                <nav class="collapse navbar-collapse" id="sidebar-menu" aria-label="Sidebar">
+                    <!-- BEGIN NAVBAR MENU -->
+                    <ul class="navbar-nav">
+                        <li class="nav-item">
+                            <a class="nav-link" href="AdminDashboard.aspx">
+                                <span class="nav-link-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon">
+                                        <path d="M5 12l-2 0l9 -9l9 9l-2 0" />
+                                        <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
+                                        <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
+                                    </svg></span>
+                                <span class="nav-link-title">Dashboard</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="UploadAdmissionDataManual.aspx">
+                                <span class="nav-link-title">Add/Edit Manual Data</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="CourseFees.aspx">
+                                <span class="nav-link-title">Course Fees</span>
+                            </a>
+                        </li>
+                        <%
+                            if (dt_admin.Rows[0]["User_type"].ToString().ToLower() == "admin")
+                            {
+                        %>
+                        <li class="nav-item">
+                            <a class="nav-link" href="AdmissionNumberEdit.aspx">
+                                <span class="nav-link-title">Edit Admission Number</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="EnableDisableSubjectSemester.aspx">
+                                <span class="nav-link-title">Enable Disable</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="AdmissionPartialPayment.aspx">
+                                <span class="nav-link-title">Partial Payment</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="AdmissionEditPersonalDetailsByAdmin.aspx">
+                                <span class="nav-link-title">Super Admin Edit</span>
+                            </a>
+                        </li>
+                        <% } %>
+                        <!-- Regular Student-->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" data-bs-auto-close="false" role="button" aria-haspopup="true" aria-expanded="false">
+                                <span class="nav-link-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon">
+                                        <path d="M5 12l-2 0l9 -9l9 9l-2 0" />
+                                        <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
+                                        <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
+                                    </svg></span>
+                                <span class="nav-link-title">Regular Student</span>
+                            </a>
+                            <div class="dropdown-menu">
+                                <a class="dropdown-item" href="AddBulkData.aspx">Add Student Bulk Data </a>
+                                <a class="dropdown-item" href="DocumentVerifiaction.aspx">Document Verification </a>
+                                <%
+                                    if (dt_admin.Rows[0]["User_type"].ToString().ToLower() == "admin")
+                                    {
+                                %>
+                                <a class="dropdown-item" href="AdmissionApproveStatus.aspx">Admission Status </a>
+                                <a class="dropdown-item" href="AdmissionDateWiseFeesSummary.aspx">DateWise Fees Summary </a>
+                                <a class="dropdown-item" href="AdmissionPaymentStatus.aspx">Check Payment Status </a>
+                                <a class="dropdown-item" href="SubjectCountReport.aspx">Subject Count Report </a>
+                                <a class="dropdown-item" href="AdmissionSelectedsubjectReport.aspx">Selected subject Report </a>
+                                <% } %>
+                            </div>
+                        </li>
+                        <!-- END NAVBAR ITEM -->
+
+                        <!-- Private Student-->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" data-bs-auto-close="false" role="button" aria-haspopup="true" aria-expanded="false">
+                                <span class="nav-link-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon">
+                                        <path d="M5 12l-2 0l9 -9l9 9l-2 0" />
+                                        <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
+                                        <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
+                                    </svg></span>
+                                <span class="nav-link-title">Private Student</span>
+                            </a>
+                            <div class="dropdown-menu">
+                                <a class="dropdown-item" href="PVTAddBulkData.aspx">PVT Add Student Bulk Data </a>
+                                <a class="dropdown-item" href="PVTDocumentVerifiaction.aspx">PVT Document Verification </a>
+                                <%
+                                    if (dt_admin.Rows[0]["User_type"].ToString().ToLower() == "admin")
+                                    {
+                                %>
+                                <a class="dropdown-item" href="PVTAdmissionApproveStatus.aspx">PVT Admission Status </a>
+                                <a class="dropdown-item" href="PVTAdmissionDateWiseFeesSummary.aspx">PVT DateWise Fees Summary </a>
+                                <a class="dropdown-item" href="PVTAdmissionPaymentStatus.aspx">PVT Check Payment Status </a>
+                                <a class="dropdown-item" href="PVTUploadAdmissionDataManual.aspx">PVT Add/Edit Manual Data </a>
+                                <a class="dropdown-item" href="PVTAdmissionEditPersonalDetailsByAdmin.aspx">PVT Super Admin Edit </a>
+                                <a class="dropdown-item" href="PVTSubjectCountReport.aspx">PVT Subject Count Report </a>
+                                <a class="dropdown-item" href="PVTAdmissionSelectedsubjectReport.aspx">PVT Selected subject Report </a>
+                                <% } %>
+                            </div>
+                        </li>
+                        <!-- END NAVBAR ITEM -->
+
+                        <%
+                            if (dt_admin.Rows[0]["User_type"].ToString().ToLower() == "admin")
+                            {
+                        %>
+                        <!-- Master Control-->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" data-bs-auto-close="false" role="button" aria-haspopup="true" aria-expanded="false">
+                                <span class="nav-link-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon">
+                                        <path d="M5 12l-2 0l9 -9l9 9l-2 0" />
+                                        <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
+                                        <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
+                                    </svg></span>
+                                <span class="nav-link-title">Master</span>
+                            </a>
+                            <div class="dropdown-menu">
+                                <a class="dropdown-item" href="AdmissionUser.aspx">Add New User </a>
+                                <a class="dropdown-item" href="AdmissionBatch.aspx">Batch Master </a>
+                                <a class="dropdown-item" href="AdmissionCourse.aspx">Course Master </a>
+                                <a class="dropdown-item" href="AdmissionSection.aspx">Section Master </a>
+                                <a class="dropdown-item" href="AdmissionSubject.aspx">Subject Master </a>
+                            </div>
+                        </li>
+                        <!-- END NAVBAR ITEM -->
+                        <!-- Other Fees Control-->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" data-bs-auto-close="false" role="button" aria-haspopup="true" aria-expanded="false">
+                                <span class="nav-link-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon">
+                                        <path d="M5 12l-2 0l9 -9l9 9l-2 0" />
+                                        <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
+                                        <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
+                                    </svg></span>
+                                <span class="nav-link-title">Other Fees</span>
+                            </a>
+                            <div class="dropdown-menu">
+                                <%--<a class="dropdown-item" href="OtherFeesType.aspx">Other Fees Types </a>
+                                <a class="dropdown-item" href="OtherFeesCategory.aspx">Other Fees Category </a>--%>
+                                <a class="dropdown-item" href="OtherFeesDetailsReport.aspx">Other Fees Details Report</a>
+                            </div>
+                        </li>
+                        <!-- END NAVBAR ITEM -->
+                        <!-- Combination Control-->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" data-bs-auto-close="false" role="button" aria-haspopup="true" aria-expanded="false">
+                                <span class="nav-link-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon">
+                                        <path d="M5 12l-2 0l9 -9l9 9l-2 0" />
+                                        <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
+                                        <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
+                                    </svg></span>
+                                <span class="nav-link-title">Combination</span>
+                            </a>
+                            <div class="dropdown-menu">
+                                <a class="dropdown-item" href="AdmissionTypeSubject.aspx">Subject Type Mapping </a>
+                                <a class="dropdown-item" href="AdmissionSubjectDiscipline.aspx">Discipline Subject Mapping </a>
+                                <a class="dropdown-item" href="AdmissionCombinationSubject.aspx">Combination Subject Mapping </a>
+                                <a class="dropdown-item" href="AdmissionCombination.aspx">Combination Section Mapping </a>
+                            </div>
+                        </li>
+                        <!-- END NAVBAR ITEM -->
+                        <% } %>
+                        <!-- Reports Secsion-->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" data-bs-auto-close="false" role="button" aria-haspopup="true" aria-expanded="false">
+                                <span class="nav-link-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon">
+                                        <path d="M5 12l-2 0l9 -9l9 9l-2 0" />
+                                        <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
+                                        <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
+                                    </svg></span>
+                                <span class="nav-link-title">Reports</span>
+                            </a>
+                            <div class="dropdown-menu">
+                                <a class="dropdown-item" href="Admissiondischargereport.aspx">Admission Discharge Report </a>
+                                <a class="dropdown-item" href="AdmissionCategoryReport.aspx">Category Report </a>
+                                <a class="dropdown-item" href="AdmissionSectionBatchReport.aspx">Section Batch Report </a>
+                                <%
+                                    if (dt_admin.Rows[0]["User_type"].ToString().ToLower() == "admin")
+                                    {
+                                %>
+                                <a class="dropdown-item" href="AdmissionInstructions.aspx">Instruction </a>
+                                <a class="dropdown-item" href="AdmissionSemesterPromotion.aspx">Promote To Next Sem </a>
+
+                                <a class="dropdown-item" href="StudentSemsterCredit.aspx">Student Semester Credit </a>
+                                <% } %>
+                            </div>
+                        </li>
+                        <!-- END NAVBAR ITEM -->
+
+                    </ul>
+                    <!-- END NAVBAR MENU --> 
+                </nav>
+            </div>
+        </aside>
+        <!-- END SIDEBAR -->
+        <!-- Page body start -->
+        <div class="page-wrapper">
+            <main id="content" class="d-flex flex-column flex-fill">
+                <div style="min-height: 600px;">
+                    <asp:ToolkitScriptManager ID="ToolkitScriptManager1" runat="server"></asp:ToolkitScriptManager>
+                    <asp:UpdateProgress ID="UpdateProgress1" runat="server">
+                        <ProgressTemplate>
+                            <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 99999; display: flex; align-items: center; justify-content: center;">
+                                <div style="padding: 20px 28px; border-radius: 6px;">
+                                    <div style="margin-bottom: 10px; font-weight: 600; color: #1e293b;">Loading data, please wait...</div>
+                                    <div class="loading-box">
+                                        <img src="images/loading.gif" alt="Loading..." />
+                                    </div>
+                                </div>
+                            </div>
+                        </ProgressTemplate>
+                    </asp:UpdateProgress>
+                    <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server">
+                    </asp:ContentPlaceHolder>
+                </div>
+            </main>
+        </div>
+
+
+
+        <!-- BEGIN GLOBAL THEME SCRIPT -->
+        <script src="dist/js/tabler-theme.min.js"></script>
+
+        <!-- BEGIN PAGE LIBRARIES -->
+        <script src="dist/libs/apexcharts/dist/apexcharts.min.js" defer></script>
+        <!-- END PAGE LIBRARIES -->
+
+        <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+        <script src="dist/js/tabler.min.js" defer></script>
+        <script src="dist/js/tabler-vector-map.min.js" defer></script>
+        <script src="dist/js/maps/world.js" defer></script>
+        <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+        <script>
+        // onclick, not addEventListener: a page with several navbars runs this once per navbar,
+        // and assigning the property keeps it at one handler per button.
+        for (const close of document.querySelectorAll('[data-navbar-notifications-close]')) {
+            close.onclick = () => {
+                const toggle = close.closest('.dropdown').querySelector('[data-bs-toggle="dropdown"]')
+                window.tabler.bootstrap.Dropdown.getOrCreateInstance(toggle).hide()
+            }
+        }
+        </script>
+
+
+    </form>
+</body>
+</html>

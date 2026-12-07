@@ -1,0 +1,235 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeFile="Login.master.cs" Inherits="Home" %>
+
+<%@ Import Namespace="System.Data" %>
+<%@ Import Namespace="System.Data.SqlClient" %>
+<!DOCTYPE html>
+
+<html>
+<head runat="server">
+    <title>ADMIN LOGIN</title>
+
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <meta name="description" content="E-Campus Admin Login" />
+    <!-- FAVICONS ICON ============================================= -->
+    <link rel="shortcut icon" type="image/x-icon" href="images/favicon.png" />
+    <!-- Meta -->
+    <link rel="shortcut icon" href="images/favicon.png" type="image/x-icon" />
+    <!-- END META -->
+
+    <!-- BEGIN GLOBAL MANDATORY STYLES -->
+    <link href="dist/css/tabler.min.css" rel="stylesheet" />
+    <!-- END GLOBAL MANDATORY STYLES -->
+
+    <!-- BEGIN PLUGINS STYLES -->
+    <link href="dist/css/tabler-flags.min.css" rel="stylesheet" />
+    <link href="dist/css/tabler-socials.min.css" rel="stylesheet" />
+    <link href="dist/css/tabler-payments.min.css" rel="stylesheet" />
+    <link href="dist/css/tabler-vendors.min.css" rel="stylesheet" />
+    <link href="dist/css/tabler-marketing.min.css" rel="stylesheet" />
+    <link href="dist/css/tabler-themes.min.css" rel="stylesheet" />
+    <!-- END PLUGINS STYLES -->
+
+    <!-- BEGIN DEMO STYLES -->
+    <link href="preview/css/demo.min.css" rel="stylesheet" />
+    <!-- END DEMO STYLES -->
+    <asp:ContentPlaceHolder ID="head" runat="server">
+    </asp:ContentPlaceHolder>
+</head>
+<body>
+
+    <form id="form1" runat="server" class="page">
+        <%--<%
+            DataTable dt_admin = new DataTable();
+            if (Session["admin"] != null)
+            {
+                dt_admin = Session["admin"] as DataTable;
+            }
+            else
+            {
+                Response.Redirect("adminlogin.aspx");
+            }
+        %>--%>
+        <a href="#content" class="visually-hidden-focusable skip-link">Skip to main content</a>
+
+          
+            <main class="page page-center" id="content">
+                <div style="min-height: 600px;">
+                    <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server">
+                    </asp:ContentPlaceHolder>
+                </div>
+            </main> 
+
+
+
+        <!-- BEGIN GLOBAL THEME SCRIPT -->
+        <script src="dist/js/tabler-theme.min.js"></script>
+        <!-- END GLOBAL THEME SCRIPT -->
+        <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+        <script src="dist/js/tabler.min.js" defer></script> 
+        <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+        <!-- BEGIN INPUT GROUP PASSWORD TOGGLE -->
+        <script>
+          if (!window.__tablerPasswordToggleInit) {
+            window.__tablerPasswordToggleInit = true
+            document.addEventListener('click', (e) => {
+              const btn = e.target.closest('[data-password-toggle]')
+              if (!btn) return
+              const input = document.getElementById(btn.getAttribute('data-password-toggle'))
+              if (!input) return
+              const showing = input.type === 'password'
+              input.type = showing ? 'text' : 'password'
+              const label = showing ? 'Hide password' : 'Show password'
+              btn.setAttribute('aria-pressed', showing ? 'true' : 'false')
+              btn.setAttribute('aria-label', label)
+              btn.setAttribute('title', label)
+              btn.setAttribute('data-bs-original-title', label)
+              btn.querySelector('.icon-toggle-show')?.classList.toggle('d-none', showing)
+              btn.querySelector('.icon-toggle-hide')?.classList.toggle('d-none', !showing)
+            })
+          }
+        </script>
+        <!-- END INPUT GROUP PASSWORD TOGGLE -->
+
+        <!-- BEGIN PAGE SCRIPTS -->
+        <script>
+          ;(function () {
+            const themeDefaults = {
+              'theme': 'auto',
+              'theme-base': 'neutral',
+              'theme-font': 'sans-serif',
+              'theme-primary': 'blue',
+              'theme-radius': '1',
+              'layout': 'default',
+              'navbar': 'default',
+              'navbar-position': 'horizontal',
+              'navbar-style': 'default',
+              'navbar-theme': 'default',
+              'offcanvas-style': 'default',
+              'sidebar': 'default',
+            }
+            const themePresets = {
+              scheme: { 'auto': { 'theme': 'auto', 'navbar-theme': 'default' }, 'light': { 'theme': 'light', 'navbar-theme': 'default' }, 'dark': { 'theme': 'dark', 'navbar-theme': 'default' }, 'dark-nav': { 'theme': 'light', 'navbar-theme': 'dark' }, 'colored': { 'theme': 'light', 'navbar-theme': 'primary' } },
+            }
+            const sidebarOnlyKeys = ['sidebar']
+            const navbarOnlyKeys = ['navbar']
+
+ 
+            document.addEventListener('DOMContentLoaded', function () {
+              //var url = new URL(error-406.html)
+              var form = document.getElementById('offcanvas-settings')
+              var resetButton = document.getElementById('reset-changes')
+       
+              var applyValue = function (key, value) {
+                var applied = value
+
+                if (key === 'theme' && value === 'auto') {
+                  applied = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+                }
+
+                if (applied !== themeDefaults[key]) {
+                  document.documentElement.setAttribute('data-bs-' + key, applied)
+                } else {
+                  document.documentElement.removeAttribute('data-bs-' + key)
+                }
+              } 
+              var currentValue = function (key) {
+                var stored = window.localStorage['tabler-' + key]
+                var rendered = key === 'theme' ? null : document.documentElement.getAttribute('data-bs-' + key)
+
+                return stored || rendered || themeDefaults[key]
+              }
+       
+              var toggleSidebarSettings = function () {
+                var vertical = currentValue('navbar-position') === 'vertical'
+                var setHidden = function (keys, hidden) {
+                  keys.forEach(function (key) {
+                    var fieldset = form.querySelector('[data-theme-setting="' + key + '"]')
+
+                    if (fieldset) {
+                      fieldset.hidden = hidden
+                    }
+                  })
+                }
+
+                setHidden(sidebarOnlyKeys, !vertical)
+                setHidden(navbarOnlyKeys, vertical)
+              }
+
+              var setValue = function (key, value) {
+                applyValue(key, value)
+                window.localStorage.setItem('tabler-' + key, value)
+                url.searchParams.set(key, value)
+              }
+               
+              var presetMatches = function (values) {
+                return Object.keys(values).every(function (key) {
+                  return currentValue(key) === values[key]
+                })
+              }
+
+              var checkItems = function () {
+                for (var key in themeDefaults) {
+                  var value = currentValue(key)
+
+                  form.querySelectorAll('[name="' + key + '"]').forEach(function (radio) {
+                    radio.checked = radio.value === value
+                  })
+                }
+
+                for (var name in themePresets) {
+                  form.querySelectorAll('[name="' + name + '"]').forEach(function (radio) {
+                    radio.checked = presetMatches(themePresets[name][radio.value])
+                  })
+                }
+
+                toggleSidebarSettings()
+              }
+
+              form.addEventListener('change', function (event) {
+                var target = event.target,
+                  name = target.name,
+                  value = target.value
+
+                if (name in themePresets) {
+                  var values = themePresets[name][value]
+
+                  for (var presetKey in values) {
+                    setValue(presetKey, values[presetKey])
+                  }
+                } else if (name in themeDefaults) {
+                  setValue(name, value)
+                }
+
+                toggleSidebarSettings() 
+                window.dispatchEvent(new Event('resize'))
+                window.history.pushState({}, '', url)
+              })
+
+              resetButton.addEventListener('click', function () {
+                for (var key in themeDefaults) {
+                  applyValue(key, themeDefaults[key])
+                  window.localStorage.removeItem('tabler-' + key)
+                  url.searchParams.delete(key)
+                }
+
+                checkItems()
+
+                window.dispatchEvent(new Event('resize'))
+                window.history.pushState({}, '', url)
+              })
+
+              checkItems()
+            })
+          })()
+        </script>
+        <!-- END PAGE SCRIPTS -->
+
+        <script src="../scripts.tabler.io/banner.js" defer data-tblr-ref="tabler-preview-top-banner"></script>
+
+
+    </form>
+</body>
+</html>

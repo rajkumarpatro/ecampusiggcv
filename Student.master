@@ -1,0 +1,305 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeFile="Student.master.cs" Inherits="Student" %>
+<%@ Register Assembly="AjaxControlToolkit" Namespace="AjaxControlToolkit" TagPrefix="asp" %>
+<%@ Import Namespace="System.Data" %>
+<%@ Import Namespace="System.Data.SqlClient" %>
+<!DOCTYPE html>
+
+<html>
+<head runat="server">
+    <title>E-Campus Indira Gandhi Govt. Arts & Commerce College, Vaishali Nagar Bhilai, Distt.- Durg, C.G.</title>
+    <meta name='robots' content='max-image-preview:large' />
+    <meta name="generator" content="Indira Gandhi Govt. Arts & Commerce College, Vaishali Nagar Bhilai, Distt.- Durg, C.G." />
+    <meta name="msapplication-TileImage" content="https://www.iggcv.com/images/favicon.png" />
+    <meta name="keywords" content="Indira Gandhi Govt Post Graduate College, Vaishali Nagar, Bhilai | Govt College Vaishali Nagar, Bhilai" />
+    <meta name="description" content="वैशालीनगर व आसपास के क्षेत्र के विद्यार्थियों को उच्चशिक्षा हेतु क्षेत्र में बढ़ती हुई आवश्यकताओं को देखते हुए वैशालीनगर भिलाई में शासकीय महाविद्यालय की स्थापना 12/7/1989 को की गई है।
+    वर्तमान में लगभग 11 एकड़ जमीन पर स्वनिर्मित भवन में चारों संकायों कला, वाणिज्य, विज्ञान तथा गृह विज्ञान में स्नातक स्तर पर अध्ययन अध्यापन का कार्य सुचारु रूप से संचालित हो रहा है। महाविद्यालय में कुल प्रायः एक हज़ार छात्र-छात्राएँ अध्ययन कर अपने उच्च शिक्षा के सपनों को साकार कर रहे हैं। यह महाविद्यालय पं.रविशंकर शुक्ल विश्वविद्यालय रायपुर से समबद्ध है।" />
+    <meta name="author" content="Indira Gandhi Govt Arts &amp; commerce College, Vaishali Nagar, Bhilai make by Ravi Solutions" />
+    <meta property="og:locale" content="india" />
+    <meta property="og:type" content="website-https://www.iggcv.com/" />
+    <meta property="og:title" content="Indira Gandhi Govt Arts &amp; commerce College, Vaishali Nagar, Bhilai | Govt College Vaishali Nagar, Bhilai" />
+    <meta property="og:description" content="वैशालीनगर व आसपास के क्षेत्र के विद्यार्थियों को उच्चशिक्षा हेतु क्षेत्र में बढ़ती हुई आवश्यकताओं को देखते हुए वैशालीनगर भिलाई में शासकीय महाविद्यालय की स्थापना 12/7/1989 को की गई है।
+    वर्तमान में लगभग 11 एकड़ जमीन पर स्वनिर्मित भवन में चारों संकायों कला, वाणिज्य, विज्ञान तथा गृह विज्ञान में स्नातक स्तर पर अध्ययन अध्यापन का कार्य सुचारु रूप से संचालित हो रहा है। महाविद्यालय में कुल प्रायः एक हज़ार छात्र-छात्राएँ अध्ययन कर अपने उच्च शिक्षा के सपनों को साकार कर रहे हैं। यह महाविद्यालय पं.रविशंकर शुक्ल विश्वविद्यालय रायपुर से समबद्ध है।" />
+    <meta property="og:url" content="https://www.iggcv.com/" />
+    <meta property="og:site_name" content="Indira Gandhi Govt Arts &amp; commerce College, Vaishali Nagar, Bhilai | Govt College Vaishali Nagar, Bhilai" />
+    <meta property="og:image" content="https://www.iggcv.com/images/favicon.png" />
+
+    <!-- FAVICONS ICON ============================================= -->
+    <link rel="shortcut icon" type="image/x-icon" href="images/favicon.png" />
+    <!-- Meta -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="author" content="codedthemes" />
+
+    <link rel="icon" href="assets/images/favicon.ico" type="image/x-icon" />
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+    <!-- END META -->
+
+    <!-- BEGIN GLOBAL MANDATORY STYLES -->
+    <link href="dist/css/tabler.min.css" rel="stylesheet" />
+    <!-- END GLOBAL MANDATORY STYLES -->
+
+    <!-- BEGIN PLUGINS STYLES -->
+    <link href="dist/css/tabler-flags.min.css" rel="stylesheet" />
+    <link href="dist/css/tabler-socials.min.css" rel="stylesheet" />
+    <link href="dist/css/tabler-payments.min.css" rel="stylesheet" />
+    <link href="dist/css/tabler-vendors.min.css" rel="stylesheet" />
+    <link href="dist/css/tabler-marketing.min.css" rel="stylesheet" />
+    <link href="dist/css/tabler-themes.min.css" rel="stylesheet" />
+    <!-- END PLUGINS STYLES -->
+
+    <!-- BEGIN DEMO STYLES -->
+    <link href="preview/css/demo.min.css" rel="stylesheet" />
+    <!-- END DEMO STYLES -->
+
+    <asp:ContentPlaceHolder ID="head" runat="server">
+    </asp:ContentPlaceHolder>
+</head>
+<body>
+
+    <form id="form1" runat="server" class="page" novalidate> 
+        <asp:Label runat="server" ID="lbl_regId" Visible="false"></asp:Label> 
+          
+        <!-- BEGIN SIDEBAR -->
+        <aside class="navbar navbar-vertical navbar-expand-lg">
+            <div class="container-fluid">
+                 
+                <!-- BEGIN NAVBAR LOGO -->
+                <div class="navbar-brand navbar-brand-autodark">
+                    <a href="StudentDashboard.aspx" aria-label="Tabler">E-CAMPUS
+                    </a>
+                    <button type="button" class="btn btn-action btn-sm d-none d-lg-inline-flex" data-bs-toggle="sidebar-folded" aria-pressed="false" aria-label="Pin sidebar">
+                        <!-- Download SVG icon from http://tabler.io/icons/icon/pin -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon">
+                            <path d="M15 4.5l-4 4l-4 1.5l-1.5 1.5l7 7l1.5 -1.5l1.5 -4l4 -4" />
+                            <path d="M9 15l-4.5 4.5" />
+                            <path d="M14.5 4l5.5 5.5" />
+                        </svg>
+                    </button>
+                </div>
+                <!-- END NAVBAR LOGO -->
+                 
+                <nav class="collapse navbar-collapse" id="sidebar-menu" aria-label="Sidebar">
+                    <!-- BEGIN NAVBAR MENU -->
+                    <ul class="navbar-nav">
+                        <li class="nav-item">
+                            <a class="nav-link" href="StudentDashboard.aspx">
+                                <span class="nav-link-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon">
+                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                        <path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1l0 -10" />
+                                        <path d="M7 20h10" />
+                                        <path d="M9 16v4" />
+                                        <path d="M15 16v4" />
+                                        <path d="M9 12v-4" />
+                                        <path d="M12 12v-1" />
+                                        <path d="M15 12v-2" />
+                                        <path d="M12 12v-1" />
+                                    </svg></span>
+                                <span class="nav-link-title">Dashboard</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="PersonalDetails.aspx">
+                                <span class="nav-link-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon">
+                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                        <path d="M12 13a3 3 0 1 0 0 -6a3 3 0 0 0 0 6" />
+                                        <path d="M12 3c7.2 0 9 1.8 9 9c0 7.2 -1.8 9 -9 9c-7.2 0 -9 -1.8 -9 -9c0 -7.2 1.8 -9 9 -9" />
+                                        <path d="M6 20.05v-.05a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v.05" />
+                                    </svg>
+                                </span><span class="nav-link-title">Personal Details</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="AcademicDetails.aspx">
+                                <span class="nav-link-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon">
+                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                        <path d="M22 9l-10 -4l-10 4l10 4l10 -4v6" />
+                                        <path d="M6 10.6v5.4a6 3 0 0 0 12 0v-5.4" />
+                                    </svg></span><span class="nav-link-title">Academic Details</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="ChangePhoto.aspx">
+                                <span class="nav-link-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon">
+                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                        <path d="M11 20h-6a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v4" />
+                                        <path d="M9 13a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
+                                        <path d="M15 19l2 2l4 -4" />
+                                    </svg></span><span class="nav-link-title">Change Photo</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="FeeReciept.aspx">
+                                <span class="nav-link-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon">
+                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                        <path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16l-3 -2l-2 2l-2 -2l-2 2l-2 -2l-3 2m4 -14h6m-6 4h6m-2 4h2" />
+                                    </svg></span><span class="nav-link-title">Fees Receipt</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="PreviewApplication.aspx">
+                                <span class="nav-link-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon">
+                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                        <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+                                        <path d="M11.192 17.966c-3.242 -.28 -5.972 -2.269 -8.192 -5.966c2.4 -4 5.4 -6 9 -6c3.326 0 6.14 1.707 8.442 5.122" />
+                                        <path d="M18.42 15.61a2.1 2.1 0 0 1 2.97 2.97l-3.39 3.42h-3v-3l3.42 -3.39" />
+                                    </svg></span><span class="nav-link-title">Preview Application</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="PaymentHistory.aspx">
+                                <span class="nav-link-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon">
+                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                        <path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16l-3 -2l-2 2l-2 -2l-2 2l-2 -2l-3 2m4 -14h6m-6 4h6m-2 4h2" />
+                                    </svg></span><span class="nav-link-title">Other Fees Receipt</span>
+                            </a>
+                        </li>
+
+                    </ul>
+                    <!-- END NAVBAR MENU -->
+
+
+                </nav>
+            </div>
+        </aside>
+        <!-- END SIDEBAR -->
+        <!-- Page body start -->
+        <div class="page-wrapper">
+            <header class="navbar navbar-expand-md d-print-none">
+                <div class="container-xl">
+                    <!-- BEGIN NAVBAR TOGGLER -->
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu" aria-expanded="false" aria-label="Toggle sidebar navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <!-- END NAVBAR TOGGLER -->
+
+                    <!-- BEGIN NAVBAR LOGO -->
+                    <div class="navbar-brand navbar-brand-autodark pe-0 pe-md-3">
+                    </div>
+                    <!-- END NAVBAR LOGO -->
+
+                    <!-- BEGIN NAVBAR ACTIONS -->
+                    <div class="navbar-nav flex-row order-md-last">
+                        <div class="d-none d-md-flex me-3">
+                        </div>
+
+                        <!-- BEGIN USER MENU -->
+                        <div class="nav-item dropdown">
+                            <a href="#" class="nav-link d-flex align-items-center lh-1 px-2 py-1 rounded-2"
+                                data-bs-toggle="dropdown" aria-label="Open user menu">
+
+                                <!-- User Info (Right Aligned so it sits neatly next to the avatar) -->
+                                <div class="d-none d-xl-block text-end pe-2 me-1" style="max-width: 280px;">
+                                    <div class="fw-medium text-body text-truncate">
+                                        Hello, <span class="fw-bold"><%= studentName %></span>
+                                    </div>
+
+                                    <div class="mt-1 small text-secondary d-flex align-items-center justify-content-end gap-2">
+                                        <span class="text-truncate">
+                                            <asp:Label runat="server" ID="lblCourseName"></asp:Label><% if (!string.IsNullOrWhiteSpace(lblCourseName.Text) && !string.IsNullOrWhiteSpace(lbl_semester.Text))
+                                                                                                         { %> &bull; <% } %><asp:Label runat="server" ID="lbl_semester"></asp:Label>
+                                        </span>
+
+                                        <%
+                                            string workMode = ConfigurationManager.AppSettings["workMode"];
+                                            if (workMode == "Test Mode")
+                                            {
+                                        %>
+                                        <span class="badge bg-warning-lt text-warning border border-warning-subtle rounded-pill px-2 py-0 flex-shrink-0" style="font-size: 0.65rem;">
+                                            <%= workMode %>
+                                        </span>
+                                        <%
+                                            }
+                                        %>
+                                    </div>
+                                </div>
+
+                                <!-- Avatar with subtle ring -->
+                                <span class="avatar avatar-sm rounded-circle flex-shrink-0 border shadow-sm"
+                                    style="background-image: url('<%= photoPath %>');"></span>
+
+                                <!-- Dropdown Chevron -->
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="ms-2 text-secondary flex-shrink-0">
+                                    <path d="M6 9l6 6l6 -6" />
+                                </svg>
+                            </a>
+
+                            <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+                                <a class="dropdown-item" href="StudentDashboard.aspx">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon dropdown-item-icon">
+                                        <path d="M10 3.2a9 9 0 1 0 10.8 10.8a1 1 0 0 0 -1 -1h-6.8a2 2 0 0 1 -2 -2v-7a.9 .9 0 0 0 -1 -.8" />
+                                        <path d="M15 3.5a9 9 0 0 1 5.5 5.5h-4.5a1 1 0 0 1 -1 -1v-4.5" />
+                                    </svg>
+                                    Dashboard</a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" href="StudentChangepassword.aspx">Change password</a>
+                                <a id="lnkLogout" runat="server" onserverclick="lnkLogout_Click" class="dropdown-item">Sign out</a>
+                            </div>
+                        </div>
+                        <!-- END USER MENU -->
+                    </div>
+                    <!-- END NAVBAR ACTIONS -->
+                </div>
+            </header>
+            <div>
+                <main id="content" class="d-flex flex-column flex-fill">
+                    <div style="min-height: 600px;">
+                        <asp:ToolkitScriptManager ID="ToolkitScriptManager1" runat="server"></asp:ToolkitScriptManager>
+                        <asp:UpdateProgress ID="UpdateProgress1" runat="server">
+                            <ProgressTemplate>
+                                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 99999; display: flex; align-items: center; justify-content: center;">
+                                    <div style="padding: 20px 28px; border-radius: 6px;">
+                                        <div style="margin-bottom: 10px; font-weight: 600; color: #1e293b;">Loading data, please wait...</div>
+                                        <div class="loading-box">
+                                            <img src="images/loading.gif" alt="Loading..." />
+                                        </div>
+                                    </div>
+                                </div>
+                            </ProgressTemplate>
+                        </asp:UpdateProgress>
+                        <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server">
+                        </asp:ContentPlaceHolder>
+                    </div>
+                </main>
+            </div>
+        </div>
+
+
+
+        <!-- BEGIN GLOBAL THEME SCRIPT -->
+        <script src="dist/js/tabler-theme.min.js"></script>
+
+        <!-- BEGIN PAGE LIBRARIES -->
+        <script src="dist/libs/apexcharts/dist/apexcharts.min.js" defer></script>
+        <!-- END PAGE LIBRARIES -->
+
+        <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+        <script src="dist/js/tabler.min.js" defer></script>
+        <script src="dist/js/tabler-vector-map.min.js" defer></script>
+        <script src="dist/js/maps/world.js" defer></script>
+        <!-- END GLOBAL MANDATORY SCRIPTS -->
+
+        <script>
+            // onclick, not addEventListener: a page with several navbars runs this once per navbar,
+            // and assigning the property keeps it at one handler per button.
+            for (const close of document.querySelectorAll('[data-navbar-notifications-close]')) {
+                close.onclick = () => {
+                    const toggle = close.closest('.dropdown').querySelector('[data-bs-toggle="dropdown"]')
+                    window.tabler.bootstrap.Dropdown.getOrCreateInstance(toggle).hide()
+                }
+            }
+</script>
+
+
+    </form>
+</body>
+</html>

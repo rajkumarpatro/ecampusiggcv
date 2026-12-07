@@ -1,0 +1,188 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeFile="AdmissionMaster.master.cs" Inherits="AdmissionMaster" %>
+
+<%@ Register Assembly="AjaxControlToolkit" Namespace="AjaxControlToolkit" TagPrefix="asp" %>
+
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">
+    
+    <title>GOVT. V.Y.T. PG AUTONOMOUS COLLEGE, DURG</title>
+
+
+    <!--[if lt IE 9]>
+    <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+    <script src="https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js"></script>
+    <![endif]-->
+
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="description" content="Phoenixcoded"/>
+    <meta name="keywords" content=", Responsive, Landing, Bootstrap, App, Template, Mobile, iOS, Android, apple, creative app"/>
+    <meta name="author" content="Phoenixcoded"/>
+
+    <link rel="shortcut icon" href="images/favicon.png" type="image/x-icon"/>
+    <link rel="icon" href="images/favicon.png" type="image/x-icon"/>
+
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800" rel="stylesheet"/>
+
+    <link rel="stylesheet" type="text/css" href="sassets/icon/icofont/css/icofont.css"/>
+
+    <link rel="stylesheet" type="text/css" href="sassets/icon/simple-line-icons/css/simple-line-icons.css"/>
+
+    <link rel="stylesheet" type="text/css" href="sassets/plugins/bootstrap/css/bootstrap.min.css"/>
+
+    <link rel="stylesheet" type="text/css" href="sassets/css/main.css"/>
+
+    <link rel="stylesheet" type="text/css" href="sassets/css/responsive.css"/>
+
+    <link rel="stylesheet" type="text/css" href="sassets/css/color/color-1.min.css" id="color" />
+
+    <asp:ContentPlaceHolder id="head" runat="server">
+        <style type="text/css">
+        .blinking{
+            font-size:16px;
+    animation:blinkingText 0.8s infinite;
+}
+@keyframes blinkingText{
+    0%{     color:#f00;    }
+    25%{     color:#f00;    }
+    49%{    color: transparent; }
+    50%{    color: #f00; }
+    99%{    color:transparent;  }
+    75%{     color:#f00;    }
+    100%{   color: #f00;    }
+}
+    </style>
+    </asp:ContentPlaceHolder>
+</head>
+<body>
+    <form id="form1" runat="server">
+
+        
+            <div class="wrapper">
+                <div class="container-fluid" style="margin-top: 15px;">
+
+
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="card">
+                                <div class="card-block">
+                                    <div class="md-card-block">
+
+                                        <div class="row">
+                                            <div class="col-md-3">&nbsp;</div>
+                                            <div class="col-md-6">
+                                                <div class="text-center">
+                                                    <a href="index.aspx">
+                                                        <img src="sassets/images/logo-blue.png" alt="logo" class="img-fluid"></a>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">&nbsp;</div>
+                                        </div>
+                                        <br />
+                                        <div class="row">
+                                        <div class="col-md-12 text-center">
+                                            <%
+                                                AdmissionHelper admissionHelper = new AdmissionHelper();
+                                                object str_year = "";
+                                                string str_yeartext = "";
+                                                str_year= admissionHelper.enabledSession();
+
+                                                if (str_year != null)
+                                                {
+                                                    str_yeartext = str_year + "-" + (Convert.ToInt32(str_year) + 1).ToString();
+                                                }
+                                                else
+                                                {
+                                                    Response.Redirect("admissionclosed.aspx");
+                                                }
+
+                                                //string workmode = Connection.workMode();
+                                            %>
+                                            <h5>APPLICATION FORM FOR ADMISSION SESSION – <%= str_yeartext %></h5>
+                                            
+                                        </div>
+                                    </div>
+                                        <hr />
+
+                                        <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server">
+                                        </asp:ContentPlaceHolder>
+
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <!--[if lt IE 9]>
+<div class="ie-warning">
+    <h1>Warning!!</h1>
+    <p>You are using an outdated version of Internet Explorer, please upgrade <br/>to any of the following web browsers to access this website.</p>
+    <div class="iew-container">
+        <ul class="iew-download">
+            <li>
+                <a href="http://www.google.com/chrome/">
+                    <img src="assets/images/browser/chrome.png" alt="Chrome">
+                    <div>Chrome</div>
+                </a>
+            </li>
+            <li>
+                <a href="https://www.mozilla.org/en-US/firefox/new/">
+                    <img src="assets/images/browser/firefox.png" alt="Firefox">
+                    <div>Firefox</div>
+                </a>
+            </li>
+            <li>
+                <a href="http://www.opera.com">
+                    <img src="assets/images/browser/opera.png" alt="Opera">
+                    <div>Opera</div>
+                </a>
+            </li>
+            <li>
+                <a href="https://www.apple.com/safari/">
+                    <img src="assets/images/browser/safari.png" alt="Safari">
+                    <div>Safari</div>
+                </a>
+            </li>
+            <li>
+                <a href="http://windows.microsoft.com/en-us/internet-explorer/download-ie">
+                    <img src="assets/images/browser/ie.png" alt="">
+                    <div>IE (9 & above)                   <img src="assets/images/browser/ie.png" alt="">
+                    <div>IE (9 & above)</div>
+                </a>
+            </li>
+        </ul>
+    </div>
+    <p>Sorry for the inconvenience!</p>
+</div>
+<![endif]-->
+
+
+            <script src="sassets/plugins/Jquery/dist/jquery.min.js"></script>
+            <script src="sassets/plugins/jquery-ui/jquery-ui.min.js"></script>
+            <script src="sassets/plugins/tether/dist/js/tether.min.js"></script>
+
+            <script src="sassets/plugins/bootstrap/js/bootstrap.min.js"></script>
+
+            <script src="sassets/plugins/Waves/waves.min.js"></script>
+
+            <script src="sassets/plugins/jquery-slimscroll/jquery.slimscroll.js"></script>
+            <script src="sassets/plugins/jquery.nicescroll/jquery.nicescroll.min.js"></script>
+
+            <script src="sassets/plugins/classie/classie.js"></script>
+
+            <script src="sassets/plugins/notification/js/bootstrap-growl.min.js"></script>
+
+            <script type="text/javascript" src="sassets/js/main.min.js"></script>
+            <script type="text/javascript" src="sassets/pages/elements.js"></script>
+            <script type="text/javascript" src="sassets/js/menu.min.js"></script>
+    </form>
+</body>
+</html>
