@@ -68,15 +68,10 @@
                 <div class="col-md-12">
                     <div id="advanced-table">
                         <div class="table-responsive" style="width: 100%; font-size: 11px; height: 650px; overflow-x: auto; border-radius: 5px;" tabindex="0">
-                            <asp:GridView ID="grid_product" runat="server"
-                                AutoGenerateColumns="False"
-                                Width="100%"
-                                GridLines="None"
-                                DataKeyNames="ABC_ID,REGISTRATION_ID"
-                                EmptyDataText="No Record Found"
-                                OnRowCommand="grid_product_RowCommand"
-                                CssClass="table table-bordered table-vcenter text-nowrap"
-                                HeaderStyle-CssClass="bg-azure-lt text-white">
+                            <asp:GridView ID="grid_product" runat="server" AutoGenerateColumns="False" Width="100%"
+                                GridLines="None" DataKeyNames="ABC_ID,REGISTRATION_ID"
+                                EmptyDataText="No Record Found" OnRowCommand="grid_product_RowCommand"
+                                CssClass="table table-bordered table-vcenter text-nowrap" HeaderStyle-CssClass="bg-azure-lt text-white">
 
                                 <Columns>
                                     <asp:TemplateField HeaderText="SN">
@@ -157,8 +152,7 @@
                                         <ItemTemplate>
                                             <asp:TextBox ID="txtFeesDifference" runat="server"
                                                 Text='<%# Eval("FEES_DIFFERENCE_AMOUNT") %>'
-                                                CssClass="form-control p-0">
-</asp:TextBox>
+                                                CssClass="form-control p-0"></asp:TextBox>
                                         </ItemTemplate>
                                     </asp:TemplateField>
 
@@ -167,8 +161,7 @@
                                             <asp:TextBox ID="txtSettlementDate" runat="server"
                                                 Text='<%# Eval("SETTLEMENT_DATE", "{0:yyyy-MM-dd}") %>'
                                                 CssClass="form-control p-0"
-                                                TextMode="Date">
-</asp:TextBox>
+                                                TextMode="Date"></asp:TextBox>
                                         </ItemTemplate>
                                     </asp:TemplateField>
 
@@ -195,6 +188,7 @@
                                             </asp:DropDownList>
                                         </ItemTemplate>
                                     </asp:TemplateField>
+
                                     <asp:TemplateField HeaderText="Action">
                                         <ItemTemplate>
                                             <asp:LinkButton ID="btnUpdateRow" runat="server"
@@ -203,6 +197,7 @@
                                                 CssClass="btn btn-sm btn-primary"> Update </asp:LinkButton>
                                         </ItemTemplate>
                                     </asp:TemplateField>
+
                                     <asp:BoundField DataField="DOCUMENT_VERIFY_BY" HeaderText="Verified By" />
                                 </Columns>
 
@@ -290,7 +285,7 @@
                 </div>
             </div>
 
-        </div>
+        </div> 
     </div>
     <%-- </ContentTemplate>
     </asp:UpdatePanel>--%>

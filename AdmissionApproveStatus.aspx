@@ -146,12 +146,13 @@
                                     </asp:TemplateField>
 
                                     <asp:BoundField DataField="FEES_DATE" HeaderText="FEES_DATE" />
-                                                                                                            <asp:TemplateField HeaderText="Fees Difference Amount">
+
+                                    <asp:TemplateField HeaderText="Fees Difference Amount">
                                         <ItemTemplate>
                                             <asp:TextBox ID="txtFeesDifference" runat="server"
                                                 Text='<%# Eval("FEES_DIFFERENCE_AMOUNT") %>'
                                                 CssClass="form-control">
-</asp:TextBox>
+                                            </asp:TextBox>
                                         </ItemTemplate>
                                     </asp:TemplateField>
 
@@ -161,7 +162,7 @@
                                                 Text='<%# Eval("SETTLEMENT_DATE", "{0:yyyy-MM-dd}") %>'
                                                 CssClass="form-control"
                                                 TextMode="Date">
-</asp:TextBox>
+                                            </asp:TextBox>
                                         </ItemTemplate>
                                     </asp:TemplateField>
 
@@ -188,6 +189,7 @@
                                             </asp:DropDownList>
                                         </ItemTemplate>
                                     </asp:TemplateField>
+
                                     <asp:TemplateField HeaderText="Action">
                                         <ItemTemplate>
                                             <asp:LinkButton ID="btnUpdateRow" runat="server"
@@ -196,6 +198,7 @@
                                                 CssClass="btn btn-sm btn-primary"> Update </asp:LinkButton>
                                         </ItemTemplate>
                                     </asp:TemplateField>
+
                                     <asp:BoundField DataField="DOCUMENT_VERIFY_BY" HeaderText="Verified By" />
 
                                 </Columns>
@@ -272,7 +275,7 @@
                                             </span>
                                         </ItemTemplate>
                                     </asp:TemplateField>
-                                                                        
+
                                     <asp:BoundField DataField="DOCUMENT_VERIFY_BY" HeaderText="Verified By" />
 
                                 </Columns>
