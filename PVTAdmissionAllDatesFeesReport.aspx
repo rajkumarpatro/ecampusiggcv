@@ -5,8 +5,8 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="Server">
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
-    <asp:UpdatePanel ID="upAdmission" runat="server" UpdateMode="Conditional">
-        <ContentTemplate>
+ <%--   <asp:UpdatePanel ID="upAdmission" runat="server" UpdateMode="Conditional">
+        <ContentTemplate>--%>
 
             <div class="page-header d-print-none mb-4">
                 <div class="container-xl">
@@ -99,6 +99,6 @@
                 </div>
             </div>
 
-        </ContentTemplate>
-    </asp:UpdatePanel>
+    <%--    </ContentTemplate>
+    </asp:UpdatePanel>--%>
 </asp:Content>

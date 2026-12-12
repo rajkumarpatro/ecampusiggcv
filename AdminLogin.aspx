@@ -26,8 +26,8 @@
                 <div action="https://preview.tabler.io/" method="get" novalidate>
                     <div class="mb-3">
                         <label class="form-label">USER ID<span class="text-danger">*</span></label>
-                        <asp:TextBox ID="txt_user" runat="server" CssClass="form-control" placeholder="Please enter your 12 Digit ABC_ID" MaxLength="12" onkeypress="return event.charCode >= 48 && event.charCode <= 57"></asp:TextBox>
-                        <asp:RequiredFieldValidator ID="RequiredFieldValidator13" ForeColor="Red" runat="server" ErrorMessage="Please Enter User ID" ControlToValidate="txt_user" ValidationGroup="g1" CssClass="text-danger "></asp:RequiredFieldValidator>
+                        <asp:TextBox ID="txt_user" runat="server" CssClass="form-control" placeholder="Please enter your user id" MaxLength="12" onkeypress="return event.charCode >= 48 && event.charCode <= 57"></asp:TextBox>
+                        <asp:RequiredFieldValidator ID="RequiredFieldValidator13" ForeColor="Red" runat="server" ErrorMessage="Please Enter User Id" ControlToValidate="txt_user" ValidationGroup="g1" CssClass="text-danger "></asp:RequiredFieldValidator>
 
                     </div>
                     <div class="mb-2">

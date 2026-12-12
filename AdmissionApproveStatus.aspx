@@ -178,7 +178,7 @@
                                         </ItemTemplate>
                                     </asp:TemplateField>
 
-                                    <asp:TemplateField HeaderText="Settlement Status">
+                                    <asp:TemplateField HeaderText="Settlement Mode">
                                         <ItemTemplate>
                                             <asp:DropDownList ID="ddlSettlementMode" runat="server"
                                                 CssClass="form-select"

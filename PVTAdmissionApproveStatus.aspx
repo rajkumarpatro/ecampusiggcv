@@ -152,7 +152,7 @@
                                         <ItemTemplate>
                                             <asp:TextBox ID="txtFeesDifference" runat="server"
                                                 Text='<%# Eval("FEES_DIFFERENCE_AMOUNT") %>'
-                                                CssClass="form-control p-0"></asp:TextBox>
+                                                CssClass="form-control"></asp:TextBox>
                                         </ItemTemplate>
                                     </asp:TemplateField>
 
@@ -160,7 +160,7 @@
                                         <ItemTemplate>
                                             <asp:TextBox ID="txtSettlementDate" runat="server"
                                                 Text='<%# Eval("SETTLEMENT_DATE", "{0:yyyy-MM-dd}") %>'
-                                                CssClass="form-control p-0"
+                                                CssClass="form-control"
                                                 TextMode="Date"></asp:TextBox>
                                         </ItemTemplate>
                                     </asp:TemplateField>
@@ -168,7 +168,7 @@
                                     <asp:TemplateField HeaderText="Settlement Status">
                                         <ItemTemplate>
                                             <asp:DropDownList ID="ddlSettlementStatus" runat="server"
-                                                CssClass="form-select p-0"
+                                                CssClass="form-select"
                                                 SelectedValue='<%# string.IsNullOrEmpty(Convert.ToString(Eval("SETTLEMENT_STATUS"))) ? "" : Eval("SETTLEMENT_STATUS").ToString() %>'>
                                                 <asp:ListItem Text="Select" Value=""></asp:ListItem>
                                                 <asp:ListItem Text="Pending" Value="PENDING"></asp:ListItem>
@@ -180,7 +180,7 @@
                                     <asp:TemplateField HeaderText="Settlement Status">
                                         <ItemTemplate>
                                             <asp:DropDownList ID="ddlSettlementMode" runat="server"
-                                                CssClass="form-select p-0"
+                                                CssClass="form-select"
                                                 SelectedValue='<%# string.IsNullOrEmpty(Convert.ToString(Eval("SETTLEMENT_MODE"))) ? "" : Eval("SETTLEMENT_MODE").ToString() %>'>
                                                 <asp:ListItem Text="Select" Value=""></asp:ListItem>
                                                 <asp:ListItem Text="Online" Value="Online"></asp:ListItem>

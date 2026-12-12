@@ -8,7 +8,7 @@
         <div class="container-xl">
             <div class="row g-2 align-items-center">
                 <div class="col">
-                    <h1 class="page-title">PRIVATE ADMISSION SELECTED SUBJECTS REPORT</h1>
+                    <h1 class="page-title">REGULAR ADMISSION SELECTED SUBJECTS REPORT</h1>
                     <div class="text-secondary mt-1"></div>
                 </div>
             </div>
@@ -74,7 +74,7 @@
                                             <%# Container.DataItemIndex + 1 %>
                                         </ItemTemplate>
                                     </asp:TemplateField>
-
+                                     <asp:BoundField DataField="REGISTRATION_ID" HeaderText="REG ID" />
                                     <asp:BoundField DataField="ABC_ID" HeaderText="ABC Id" />
                                     <asp:BoundField DataField="REGISTRATION_TYPE" HeaderText="Type" />
                                     <asp:BoundField DataField="ADMISSION_NUMBER" HeaderText="Admission No" />

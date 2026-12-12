@@ -131,9 +131,8 @@
                                                 <%# Container.DataItemIndex + 1 %>
                                             </ItemTemplate>
                                         </asp:TemplateField>
-
-                                        <asp:TemplateField HeaderText="Subject Name">
-
+                                        <asp:BoundField DataField="SUBJECT_ID" HeaderText="SUBJECT_ID"></asp:BoundField>
+                                        <asp:TemplateField HeaderText="Subject Name"> 
                                             <ItemTemplate>
                                                 <asp:Label ID="lblSubjectName" runat="server" Text='<%# Eval("SUBJECT_NAME") %>' />
                                             </ItemTemplate>

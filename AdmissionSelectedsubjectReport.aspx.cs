@@ -264,7 +264,7 @@ public partial class AdmissionSelectedsubjectReport : System.Web.UI.Page
             : ddlFeesStatus.SelectedValue.Trim();
 
         string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmm");
-        string fileName = string.Format("PVT_SelectedSubjects_{0}_{1}_Fees-{2}_{3}.xls", classType, semesterPart, feesPart, timestamp);
+        string fileName = string.Format("Regular_SelectedSubjects_{0}_{1}_Fees-{2}_{3}.xls", classType, semesterPart, feesPart, timestamp);
 
         GridView gv = new GridView();
         gv.AutoGenerateColumns = true;
