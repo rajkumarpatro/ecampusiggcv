@@ -218,7 +218,7 @@ public partial class AdmissionSelectedsubjectReport : System.Web.UI.Page
                     dt.Columns.Remove(colsToRemove[i]);
             }
         }
-        else if (semester == 3)
+        else if (semester > 1 && semester < 5)
         {
             string[] colsToRemove = {
                 "Sem3_VAC_Subject", "Sem3_GE_Subject", "Sem3_DSE_Subject",
@@ -264,46 +264,8 @@ public partial class AdmissionSelectedsubjectReport : System.Web.UI.Page
             : ddlFeesStatus.SelectedValue.Trim();
 
         string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmm");
-        string fileName = string.Format("Regular_SelectedSubjects_{0}_{1}_Fees-{2}_{3}.xls", classType, semesterPart, feesPart, timestamp);
-
-        GridView gv = new GridView();
-        gv.AutoGenerateColumns = true;
-        gv.DataSource = dt;
-        gv.RowDataBound += gv_RowDataBound;
-        gv.DataBind();
-
-        string gridHtml = "";
-        using (StringWriter sw = new StringWriter())
-        {
-            using (HtmlTextWriter hw = new HtmlTextWriter(sw))
-            {
-                gv.RenderControl(hw);
-                gridHtml = sw.ToString();
-            }
-        }
-
-        string htmlDoc = "<html><head><meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\" /></head><body>"
-            + gridHtml
-            + "</body></html>";
-
-        byte[] preamble = System.Text.Encoding.UTF8.GetPreamble();
-        byte[] bodyBytes = System.Text.Encoding.UTF8.GetBytes(htmlDoc);
-
-        Response.Clear();
-        Response.ClearHeaders();
-        Response.ClearContent();
-        Response.Buffer = true;
-        Response.AddHeader("content-disposition", "attachment;filename=" + fileName);
-        Response.ContentType = "application/vnd.ms-excel";
-        Response.ContentEncoding = System.Text.Encoding.UTF8;
-        Response.HeaderEncoding = System.Text.Encoding.UTF8;
-        Response.Charset = "utf-8";
-
-        Response.BinaryWrite(preamble);
-        Response.BinaryWrite(bodyBytes);
-        Response.Flush();
-        Response.SuppressContent = true;
-        HttpContext.Current.ApplicationInstance.CompleteRequest();
+        string fileName = string.Format("Regular_SelectedSubjects_{0}_{1}_Fees-{2}_{3}.xlsx", classType, semesterPart, feesPart, timestamp);
+        ExcelExportHelper.ExportDataTableToXlsx(Response, dt, "SelectedSubjects", fileName);
     }
 
     protected void gv_RowDataBound(object sender, GridViewRowEventArgs e)

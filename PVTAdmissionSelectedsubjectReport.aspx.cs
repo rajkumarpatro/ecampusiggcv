@@ -1,8 +1,4 @@
-﻿using OfficeOpenXml;
-using OfficeOpenXml.Style;
-using System.IO;
-using System.Drawing;
-using System;
+﻿using System;
 using System.Data;
 using System.Data.SqlClient; 
 using System.Web;
@@ -222,7 +218,7 @@ public partial class PVTAdmissionSelectedsubjectReport : System.Web.UI.Page
                     dt.Columns.Remove(colsToRemove[i]);
             }
         }
-        else if (semester == 3)
+        else if (semester > 1 && semester < 5)
         {
             string[] colsToRemove = {
                 "Sem3_VAC_Subject", "Sem3_GE_Subject", "Sem3_DSE_Subject",
@@ -258,40 +254,7 @@ public partial class PVTAdmissionSelectedsubjectReport : System.Web.UI.Page
         string feesPart = string.IsNullOrEmpty(ddlFeesStatus.SelectedValue) ? "ALL" : ddlFeesStatus.SelectedValue.Trim();
         string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmm");
         string fileName = string.Format("Private_SelectedSubjects_{0}_{1}_Fees-{2}_{3}.xlsx", classType, semesterPart, feesPart, timestamp);
-
-        byte[] fileBytes;
-
-        using (ExcelPackage package = new ExcelPackage())
-        {
-            ExcelWorksheet worksheet = package.Workbook.Worksheets.Add("SelectedSubjects");
-            worksheet.Cells["A1"].LoadFromDataTable(dt, true);
-
-            using (ExcelRange header = worksheet.Cells[1, 1, 1, dt.Columns.Count])
-            {
-                header.Style.Font.Bold = true;
-                header.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
-                header.Style.Fill.PatternType = ExcelFillStyle.Solid;
-                header.Style.Fill.BackgroundColor.SetColor(Color.LightGray);
-            }
-
-            if (worksheet.Dimension != null)
-                worksheet.Cells[worksheet.Dimension.Address].AutoFitColumns();
-
-            fileBytes = package.GetAsByteArray();
-        }
-
-        Response.Clear();
-        Response.ClearHeaders();
-        Response.ClearContent();
-        Response.Buffer = true;
-        Response.ContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-        Response.AddHeader("Content-Disposition", "attachment; filename=\"" + fileName + "\"");
-        Response.AddHeader("Content-Length", fileBytes.Length.ToString());
-        Response.BinaryWrite(fileBytes);
-        Response.Flush();
-        Response.SuppressContent = true;
-
-        HttpContext.Current.ApplicationInstance.CompleteRequest();
+        ExcelExportHelper.ExportDataTableToXlsx(Response, dt, "SelectedSubjects", fileName);
     }
 
 
