@@ -1,7 +1,10 @@
-﻿using System;
-using System.Data;
-using System.Data.SqlClient;
+﻿using OfficeOpenXml;
+using OfficeOpenXml.Style;
 using System.IO;
+using System.Drawing;
+using System;
+using System.Data;
+using System.Data.SqlClient; 
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
@@ -234,78 +237,63 @@ public partial class PVTAdmissionSelectedsubjectReport : System.Web.UI.Page
         }
     }
 
+
+
+
     protected void btnExportExcel_Click(object sender, EventArgs e)
     {
         DataTable dt = GetStudentData();
 
         if (dt == null || dt.Rows.Count == 0)
         {
-            ScriptManager.RegisterStartupScript(
-                this, GetType(), "msg",
-                "alert('No Data Found');", true);
+            ScriptManager.RegisterStartupScript(this, GetType(), "msg", "alert('No Data Found');", true);
             return;
         }
 
-        int selectedSem = (!string.IsNullOrEmpty(ddl_part.SelectedValue))
-            ? Convert.ToInt32(ddl_part.SelectedValue)
-            : 0;
-
+        int selectedSem = !string.IsNullOrEmpty(ddl_part.SelectedValue) ? Convert.ToInt32(ddl_part.SelectedValue) : 0;
         FilterDataTableColumnsBySemester(dt, selectedSem);
 
-        string classType = (string.IsNullOrEmpty(ddl_admissionclasstype.SelectedValue) || ddl_admissionclasstype.SelectedValue == "0")
-            ? "ALL"
-            : ddl_admissionclasstype.SelectedValue.Trim();
-
-        string semesterPart = (selectedSem == 0)
-            ? "AllSem"
-            : "Sem" + selectedSem.ToString();
-
-        string feesPart = string.IsNullOrEmpty(ddlFeesStatus.SelectedValue)
-            ? "ALL"
-            : ddlFeesStatus.SelectedValue.Trim();
-
+        string classType = string.IsNullOrEmpty(ddl_admissionclasstype.SelectedValue) || ddl_admissionclasstype.SelectedValue == "0" ? "ALL" : ddl_admissionclasstype.SelectedValue.Trim();
+        string semesterPart = selectedSem == 0 ? "AllSem" : "Sem" + selectedSem;
+        string feesPart = string.IsNullOrEmpty(ddlFeesStatus.SelectedValue) ? "ALL" : ddlFeesStatus.SelectedValue.Trim();
         string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmm");
-        string fileName = string.Format("Private_SelectedSubjects_{0}_{1}_Fees-{2}_{3}.xls", classType, semesterPart, feesPart, timestamp);
+        string fileName = string.Format("Private_SelectedSubjects_{0}_{1}_Fees-{2}_{3}.xlsx", classType, semesterPart, feesPart, timestamp);
 
-        GridView gv = new GridView();
-        gv.AutoGenerateColumns = true;
-        gv.DataSource = dt;
-        gv.RowDataBound += gv_RowDataBound;
-        gv.DataBind();
+        byte[] fileBytes;
 
-        string gridHtml = "";
-        using (StringWriter sw = new StringWriter())
+        using (ExcelPackage package = new ExcelPackage())
         {
-            using (HtmlTextWriter hw = new HtmlTextWriter(sw))
+            ExcelWorksheet worksheet = package.Workbook.Worksheets.Add("SelectedSubjects");
+            worksheet.Cells["A1"].LoadFromDataTable(dt, true);
+
+            using (ExcelRange header = worksheet.Cells[1, 1, 1, dt.Columns.Count])
             {
-                gv.RenderControl(hw);
-                gridHtml = sw.ToString();
+                header.Style.Font.Bold = true;
+                header.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                header.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                header.Style.Fill.BackgroundColor.SetColor(Color.LightGray);
             }
+
+            if (worksheet.Dimension != null)
+                worksheet.Cells[worksheet.Dimension.Address].AutoFitColumns();
+
+            fileBytes = package.GetAsByteArray();
         }
-
-        string htmlDoc = "<html><head><meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\" /></head><body>"
-            + gridHtml
-            + "</body></html>";
-
-        byte[] preamble = System.Text.Encoding.UTF8.GetPreamble();
-        byte[] bodyBytes = System.Text.Encoding.UTF8.GetBytes(htmlDoc);
 
         Response.Clear();
         Response.ClearHeaders();
         Response.ClearContent();
         Response.Buffer = true;
-        Response.AddHeader("content-disposition", "attachment;filename=" + fileName);
-        Response.ContentType = "application/vnd.ms-excel";
-        Response.ContentEncoding = System.Text.Encoding.UTF8;
-        Response.HeaderEncoding = System.Text.Encoding.UTF8;
-        Response.Charset = "utf-8";
-
-        Response.BinaryWrite(preamble);
-        Response.BinaryWrite(bodyBytes);
+        Response.ContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+        Response.AddHeader("Content-Disposition", "attachment; filename=\"" + fileName + "\"");
+        Response.AddHeader("Content-Length", fileBytes.Length.ToString());
+        Response.BinaryWrite(fileBytes);
         Response.Flush();
         Response.SuppressContent = true;
+
         HttpContext.Current.ApplicationInstance.CompleteRequest();
     }
+
 
     protected void gv_RowDataBound(object sender, GridViewRowEventArgs e)
     {

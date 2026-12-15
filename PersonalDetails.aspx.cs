@@ -12,86 +12,81 @@ public partial class PersonalDetails : System.Web.UI.Page
     UIHelper uiHelper = new UIHelper();
     AdmissionHelper admissionHelper = new AdmissionHelper();
     public string COMBINATION = "";
+
     protected void Page_Load(object sender, EventArgs e)
     {
         if (!IsPostBack)
         {
-            if (Session["student"] == null)
+            DataTable dtStudent = Session["student"] as DataTable;
+
+            if (dtStudent == null || dtStudent.Rows.Count == 0)
             {
+                Session.Remove("student");
                 Response.Redirect("StudentLogin.aspx");
                 return;
             }
-             
+
             InitializeMasterDropdowns();
-            setStudentType(ddl_StudentType);  
+            setStudentType(ddl_StudentType);
 
-            DataTable dtStudent = Session["student"] as DataTable;
-            if (dtStudent != null && dtStudent.Rows.Count > 0)
+            DataRow studentRow = dtStudent.Rows[0];
+            int registrationId = 0;
+
+            if (!dtStudent.Columns.Contains("REGISTRATION_ID") ||
+                studentRow["REGISTRATION_ID"] == DBNull.Value ||
+                !int.TryParse(studentRow["REGISTRATION_ID"].ToString(), out registrationId) ||
+                registrationId <= 0)
             {
-                DataRow studentRow = dtStudent.Rows[0];
-
-                int registrationId = Convert.ToInt32(studentRow["REGISTRATION_ID"]);
-                 
-                if (Request.QueryString["RegId"] != null)
-                {
-                    registrationId = Convert.ToInt32(Request.QueryString["RegId"]);
-                }
-
-                lbl_id.Text = registrationId.ToString();
-                lblSemester.Text = studentRow["SEMESTER"].ToString();
-                lblCourseId.Text = studentRow["COURSE_ID"].ToString();
-                lblRegistrationType.Text = studentRow["REGISTRATION_TYPE"].ToString();
-                lblCombination.Text = studentRow["COMBINATION"].ToString();
-
-                if (dtStudent.Columns.Contains("CourseName"))
-                {
-                    lblAdmissionClass.Text = studentRow["CourseName"].ToString();
-                }
-                 
-                string studentType = "REGULAR";
-                if (Request.QueryString["StudentType"] != null)
-                {
-                    studentType = Request.QueryString["StudentType"];
-                }
-                else if (dtStudent.Columns.Contains("STUDENT_TYPE") && studentRow["STUDENT_TYPE"] != DBNull.Value)
-                {
-                    studentType = studentRow["STUDENT_TYPE"].ToString();
-                }
-                else if (Session["StudentType"] != null)
-                {
-                    studentType = Session["StudentType"].ToString();
-                }
-                 
-                GetStudentDetailsByRegistrationId(registrationId, studentType); 
-                CheckAndDisableSubmitButton(registrationId);
-                CheckRegistrationType(lblRegistrationType.Text);
-
-                btn_disabledorEnabled(studentType);
-
-                // Category classification condition
-                if (ddl_category.SelectedValue != null && ddl_category.SelectedValue.Equals("GENERAL", StringComparison.OrdinalIgnoreCase))
-                {
-                    if (ddl_categoryClassification.Items.FindByValue("None") != null)
-                    {
-                        ddl_categoryClassification.SelectedValue = "None";
-                    }
-                    ddl_categoryClassification.Enabled = false;
-                }
-
-                string workMode = ConfigurationManager.AppSettings["workMode"];
-                if (workMode == "Test Mode")
-                {
-                    divFees.Visible = true;
-                }
-                else
-                {
-                    divFees.Visible = false;
-                }
-
+                Session.Remove("student");
+                Response.Redirect("StudentLogin.aspx");
+                return;
             }
+
+            if (Request.QueryString["RegId"] != null)
+            {
+                int queryRegistrationId = 0;
+
+                if (int.TryParse(Request.QueryString["RegId"], out queryRegistrationId) && queryRegistrationId > 0)
+                    registrationId = queryRegistrationId;
+            }
+
+            lbl_id.Text = registrationId.ToString();
+            lblSemester.Text = studentRow["SEMESTER"].ToString();
+            lblCourseId.Text = studentRow["COURSE_ID"].ToString();
+            lblRegistrationType.Text = studentRow["REGISTRATION_TYPE"].ToString();
+            lblCombination.Text = studentRow["COMBINATION"].ToString();
+
+            if (dtStudent.Columns.Contains("CourseName"))
+                lblAdmissionClass.Text = studentRow["CourseName"].ToString();
+
+            string studentType = "REGULAR";
+
+            if (Request.QueryString["StudentType"] != null)
+                studentType = Request.QueryString["StudentType"];
+            else if (dtStudent.Columns.Contains("STUDENT_TYPE") && studentRow["STUDENT_TYPE"] != DBNull.Value)
+                studentType = studentRow["STUDENT_TYPE"].ToString();
+            else if (Session["StudentType"] != null)
+                studentType = Session["StudentType"].ToString();
+
+            GetStudentDetailsByRegistrationId(registrationId, studentType);
+            CheckAndDisableSubmitButton(registrationId);
+            CheckRegistrationType(lblRegistrationType.Text);
+            btn_disabledorEnabled(studentType);
+
+            if (ddl_category.SelectedValue.Equals("GENERAL", StringComparison.OrdinalIgnoreCase))
+            {
+                if (ddl_categoryClassification.Items.FindByValue("None") != null)
+                    ddl_categoryClassification.SelectedValue = "None";
+
+                ddl_categoryClassification.Enabled = false;
+            }
+
+            string workMode = ConfigurationManager.AppSettings["workMode"];
+            divFees.Visible = workMode == "Test Mode";
         }
     }
-     
+
+
     public void btn_disabledorEnabled(string studentType)
     { 
         if (string.IsNullOrEmpty(lbl_id.Text)) return;
