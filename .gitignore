@@ -62,3 +62,8 @@ nunit-*.xml
 *.user
 vwd.webinfo
 web.config
+
+# Ignore unwanted project changes
+**/App_Data/
+**/static/
+**/packages.config
