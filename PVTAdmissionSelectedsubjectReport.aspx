@@ -45,7 +45,7 @@
                     </asp:DropDownList>
                 </div>
 
-                <div class="mb-3 col-sm-3 d-flex align-items-center gap-2">
+                <div class="mb-3 col-sm-3 d-flex align-items-center gap-2 my-4">
                     <asp:Button ID="btn_search" runat="server" Text="Search" CssClass="btn btn-sm btn-success mb-3" OnClick="btn_search_Click" ValidationGroup="g1" />
                     <asp:Button ID="btnExportExcel" runat="server" Text="Export Excel" CssClass="btn btn-sm btn-primary mb-3" OnClick="btnExportExcel_Click" />
                 </div>

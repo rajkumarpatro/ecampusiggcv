@@ -66,7 +66,7 @@
                 <div class="col-md-12">
                     <div id="advanced-table">
                         <div class="table-responsive" style="width: 100%; font-size: 10px; height: 600px; overflow-x: auto; border-radius: 5px;" tabindex="0">
-                            <asp:GridView ID="grid_product" runat="server" AutoGenerateColumns="False" Width="100%" GridLines="None" DataKeyNames="REGISTRATION_ID,ABC_ID"
+                            <asp:GridView ID="grid_product" runat="server" AutoGenerateColumns="False" Width="100%" GridLines="None" DataKeyNames="REGISTRATION_ID,ABC_ID,SEMESTER"
                                 EmptyDataText="No Record Found" OnRowCommand="grid_product_RowCommand"
                                 CssClass="table table-bordered table-vcenter text-nowrap" HeaderStyle-CssClass="bg-azure-lt text-white">
 
@@ -203,7 +203,7 @@
 
                                 </Columns>
                             </asp:GridView>
-                            <asp:GridView ID="grid_product_PG" runat="server" AutoGenerateColumns="False" Width="100%" GridLines="None" DataKeyNames="ABC_ID"
+                            <asp:GridView ID="grid_product_PG" runat="server" AutoGenerateColumns="False" Width="100%" GridLines="None" DataKeyNames="REGISTRATION_ID,ABC_ID,SEMESTER"
                                 EmptyDataText="No Record Found" OnRowCommand="grid_product_PG_RowCommand"
                                 CssClass="table table-bordered table-vcenter text-nowrap" HeaderStyle-CssClass="bg-azure-lt text-white">
 

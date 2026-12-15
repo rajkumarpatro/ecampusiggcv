@@ -97,14 +97,13 @@ public partial class PVTAdmissionApproveStatus : System.Web.UI.Page
             ScriptManager.RegisterClientScriptBlock(this, this.GetType(), "", "alert('Error: " + ex.Message.Replace("'", "\\'") + "')", true);
         }
     }
+
     protected void grid_product_RowCommand(object sender, GridViewCommandEventArgs e)
     {
         if (e.CommandName == "EditRow")
         {
             string abcId = e.CommandArgument.ToString();
-
-            ScriptManager.RegisterClientScriptBlock(this, this.GetType(), "", "alert('Edit ABC_ID: " + abcId + "')", true);
-
+            ScriptManager.RegisterClientScriptBlock(this, GetType(), "", "alert('Edit ABC_ID: " + abcId + "')", true);
         }
 
         if (e.CommandName == "UpdateRow")
@@ -114,29 +113,30 @@ public partial class PVTAdmissionApproveStatus : System.Web.UI.Page
                 int rowIndex = Convert.ToInt32(e.CommandArgument);
                 GridViewRow row = grid_product.Rows[rowIndex];
 
-                string REGISTRATION_ID = grid_product.DataKeys[rowIndex].Value.ToString();
+                string REGISTRATION_ID = grid_product.DataKeys[rowIndex].Values["REGISTRATION_ID"].ToString();
+                int SEMESTER = Convert.ToInt32(grid_product.DataKeys[rowIndex].Values["SEMESTER"]);
 
                 TextBox txtFeesDifference = (TextBox)row.FindControl("txtFeesDifference");
                 TextBox txtSettlementDate = (TextBox)row.FindControl("txtSettlementDate");
                 DropDownList ddlSettlementStatus = (DropDownList)row.FindControl("ddlSettlementStatus");
                 DropDownList ddlSettlementMode = (DropDownList)row.FindControl("ddlSettlementMode");
 
-                int feesDiff;
-                object feesDiffParam = int.TryParse(txtFeesDifference.Text.Trim(), out feesDiff) ? (object)feesDiff : DBNull.Value;
+                decimal feesDiff;
+                object feesDiffParam = decimal.TryParse(txtFeesDifference.Text.Trim(), out feesDiff) ? (object)feesDiff : DBNull.Value;
 
                 DateTime settlementDate;
                 object settlementDateParam = DateTime.TryParse(txtSettlementDate.Text.Trim(), out settlementDate) ? (object)settlementDate : DBNull.Value;
 
                 object settlementStatusParam = string.IsNullOrEmpty(ddlSettlementStatus.SelectedValue) ? (object)DBNull.Value : ddlSettlementStatus.SelectedValue;
-
                 object settlementModeParam = string.IsNullOrEmpty(ddlSettlementMode.SelectedValue) ? (object)DBNull.Value : ddlSettlementMode.SelectedValue;
 
-                string query = @" UPDATE PVT_ADMISSION_SEMESTER SET 
-                                        FEES_DIFFERENCE_AMOUNT = @FEES_DIFFERENCE_AMOUNT,
-                                        SETTLEMENT_DATE = @SETTLEMENT_DATE,
-                                        SETTLEMENT_STATUS = @SETTLEMENT_STATUS,
-                                        SETTLEMENT_MODE = @SETTLEMENT_MODE
-                                    WHERE REGISTRATION_ID = @REGISTRATION_ID";
+                string query = @"UPDATE PVT_ADMISSION_SEMESTER SET
+                                FEES_DIFFERENCE_AMOUNT = @FEES_DIFFERENCE_AMOUNT,
+                                SETTLEMENT_DATE = @SETTLEMENT_DATE,
+                                SETTLEMENT_STATUS = @SETTLEMENT_STATUS,
+                                SETTLEMENT_MODE = @SETTLEMENT_MODE
+                             WHERE REGISTRATION_ID = @REGISTRATION_ID
+                               AND SEMESTER = @SEMESTER";
 
                 using (SqlConnection conn = new SqlConnection(Connection.My_Connection()))
                 using (SqlCommand cmd = new SqlCommand(query, conn))
@@ -146,6 +146,7 @@ public partial class PVTAdmissionApproveStatus : System.Web.UI.Page
                     cmd.Parameters.Add("@SETTLEMENT_STATUS", SqlDbType.VarChar, 50).Value = settlementStatusParam;
                     cmd.Parameters.Add("@SETTLEMENT_MODE", SqlDbType.VarChar, 50).Value = settlementModeParam;
                     cmd.Parameters.Add("@REGISTRATION_ID", SqlDbType.VarChar, 50).Value = REGISTRATION_ID;
+                    cmd.Parameters.Add("@SEMESTER", SqlDbType.Int).Value = SEMESTER;
 
                     conn.Open();
                     int rowsAffected = cmd.ExecuteNonQuery();
@@ -153,27 +154,28 @@ public partial class PVTAdmissionApproveStatus : System.Web.UI.Page
                     if (rowsAffected > 0)
                     {
                         btn_search_Click(null, EventArgs.Empty);
-
-                        ScriptManager.RegisterClientScriptBlock(this, this.GetType(), "", "alert('Record updated successfully.');", true);
+                        ScriptManager.RegisterClientScriptBlock(this, GetType(), "", "alert('Record updated successfully.');", true);
+                    }
+                    else
+                    {
+                        ScriptManager.RegisterClientScriptBlock(this, GetType(), "", "alert('No matching semester record found.');", true);
                     }
                 }
             }
             catch (Exception ex)
             {
-                ScriptManager.RegisterClientScriptBlock(this, this.GetType(), "", "alert('Error : " + ex.Message.Replace("'", "\\'") + "');", true);
+                string error = ex.Message.Replace("\\", "\\\\").Replace("'", "\\'");
+                ScriptManager.RegisterClientScriptBlock(this, GetType(), "", "alert('Error: " + error + "');", true);
             }
         }
-
     }
-
+     
     protected void grid_product_PG_RowCommand(object sender, GridViewCommandEventArgs e)
     {
         if (e.CommandName == "EditRow")
         {
             string abcId = e.CommandArgument.ToString();
-
-            ScriptManager.RegisterClientScriptBlock(this, this.GetType(), "", "alert('Edit ABC_ID: " + abcId + "')", true);
-
+            ScriptManager.RegisterClientScriptBlock(this, GetType(), "", "alert('Edit ABC_ID: " + abcId + "')", true);
         }
     }
 
