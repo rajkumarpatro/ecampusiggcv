@@ -644,7 +644,7 @@ public partial class AdmissionRegistration : System.Web.UI.Page
     { 
         if (ddl_admissionclasstype.SelectedValue != "0")
         {
-            admissionHelper.setAdmissionClassAdminEnable(ddl_admissionclass, ddl_admissionclasstype.SelectedValue);
+            admissionHelper.setAdmissionClassAdminEnable(ddl_admissionclass, ddl_admissionclasstype.SelectedValue, ddl_StudentType.SelectedValue);
             combination.Visible = true;
         }
         else

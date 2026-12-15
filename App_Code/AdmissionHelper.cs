@@ -921,14 +921,14 @@ public class AdmissionHelper
         }
     }
 
-    public void setAdmissionClassAdminEnable(DropDownList ddlDropdown, string CourseType)
+    public void setAdmissionClassAdminEnable(DropDownList ddlDropdown, string CourseType, string Studenttype)
     {
         DataTable dt = new DataTable();
 
         string query = @"SELECT C.CourseId, C.CourseName 
                      FROM dbo.tbl_Course C
                      INNER JOIN dbo.ADMISSION_ENABLE_DISABLE A ON CAST(C.CourseId AS VARCHAR(50)) = A.COURSE_ID
-                     WHERE C.CourseType = @CourseType
+                     WHERE C.CourseType = @CourseType AND STUDENT_TYPE = @Studenttype
                        AND A.SEMESTER IN ('1', '3', '5')
                      GROUP BY C.CourseId, C.CourseName
                      HAVING SUM(CASE WHEN A.ENABLE_DISABLE = 'NO' THEN 0 ELSE 1 END) > 0
@@ -939,12 +939,13 @@ public class AdmissionHelper
         using (SqlDataAdapter da = new SqlDataAdapter(cmd))
         {
             cmd.Parameters.AddWithValue("@CourseType", CourseType);
+            cmd.Parameters.AddWithValue("@Studenttype", Studenttype);
             conn.Open();
             da.Fill(dt);
         }
 
         ddlDropdown.Items.Clear();
-        ddlDropdown.Items.Add(new ListItem("-- Select Course --", "0"));
+        ddlDropdown.Items.Add(new ListItem("-- Select Course --", ""));
 
         foreach (DataRow row in dt.Rows)
         {
