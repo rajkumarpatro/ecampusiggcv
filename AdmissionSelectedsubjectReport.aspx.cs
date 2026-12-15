@@ -195,7 +195,7 @@ public partial class AdmissionSelectedsubjectReport : System.Web.UI.Page
                 }
                 else if (Array.IndexOf(sem34Cols, bf.DataField) >= 0)
                 {
-                    bf.Visible = (semester == 0 || semester >= 3);
+                    bf.Visible = (semester == 0 || semester >= 5);
                 }
             }
         }

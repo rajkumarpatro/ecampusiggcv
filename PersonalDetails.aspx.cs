@@ -672,6 +672,8 @@ public partial class PersonalDetails : System.Web.UI.Page
                 // Commit Transaction
                 transaction.Commit();
 
+                RefreshStudentSession(registrationid, isPrivate);
+
                 Response.Redirect("AcademicDetails.aspx", false);
                 Context.ApplicationInstance.CompleteRequest();
             }
@@ -681,6 +683,47 @@ public partial class PersonalDetails : System.Web.UI.Page
 
                 ScriptManager.RegisterClientScriptBlock(this, this.GetType(), "ErrorAlert", "alert('Error: " + ex.Message.Replace("'", "\\'").Replace("\r\n", " ") + "');", true);
             }
+        }
+    }
+
+    private void RefreshStudentSession(int registrationId, bool isPrivate)
+    {
+        try
+        {
+            string spName = isPrivate ? "SP_PVT_STUDENT_LOGIN_DETAILS" : "SP_LOGIN_DETAILS";
+            DataTable dt = new DataTable();
+
+            using (SqlConnection con = new SqlConnection(Connection.My_Connection()))
+            using (SqlCommand cmd = new SqlCommand(spName, con))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.Add("@REGISTRATION_ID", SqlDbType.Int).Value = registrationId;
+
+                using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                {
+                    da.Fill(dt);
+                }
+            }
+
+            if (dt.Rows.Count > 0)
+            {
+                string studentType = isPrivate ? "PRIVATE" : "REGULAR";
+                if (!dt.Columns.Contains("STUDENT_TYPE"))
+                {
+                    dt.Columns.Add("STUDENT_TYPE", typeof(string));
+                }
+                foreach (DataRow r in dt.Rows)
+                {
+                    r["STUDENT_TYPE"] = studentType;
+                }
+                dt.AcceptChanges();
+                Session["student"] = dt;
+                Session["StudentType"] = studentType;
+            }
+        }
+        catch
+        {
+            // Keep existing session if refresh fails; AcademicDetails also reads authoritative DB metadata
         }
     }
 

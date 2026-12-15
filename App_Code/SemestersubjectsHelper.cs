@@ -26,6 +26,19 @@ public class SemestersubjectsHelper
 
     public void GetSemesterTypeSubjects(DropDownList ddl, int courseId, int semester, int typeId, string selectedSubjects, string combinationGroup)
     {
+        var excludedIds = new System.Collections.Generic.List<int>();
+        if (!string.IsNullOrWhiteSpace(selectedSubjects))
+        {
+            foreach (string token in selectedSubjects.Split(','))
+            {
+                int parsedId;
+                if (int.TryParse(token.Trim(), out parsedId) && parsedId > 0 && !excludedIds.Contains(parsedId))
+                {
+                    excludedIds.Add(parsedId);
+                }
+            }
+        }
+
         string query = @"
         SELECT TS.SUBJECT_ID, TS.SUBJECT_NAME
         FROM ADMISSION_TYPE_SUBJECT STD
@@ -35,18 +48,30 @@ public class SemestersubjectsHelper
           AND STD.TYPE_ID = @TYPE_ID
           AND (STD.COMBINATION_GROUP = @COMBINATION_GROUP OR STD.COMBINATION_GROUP = 'COMMON')";
 
-        if (!string.IsNullOrWhiteSpace(selectedSubjects))
-            query += " AND TS.SUBJECT_ID NOT IN (" + selectedSubjects + ")"; //"" or "6" or "5,6"
+        if (excludedIds.Count > 0)
+        {
+            var paramNames = new System.Collections.Generic.List<string>();
+            for (int i = 0; i < excludedIds.Count; i++)
+            {
+                paramNames.Add("@EXCL_" + i);
+            }
+            query += " AND TS.SUBJECT_ID NOT IN (" + string.Join(",", paramNames) + ")";
+        }
 
         query += " ORDER BY TS.SUBJECT_NAME";
 
         using (SqlConnection con = new SqlConnection(Connection.My_Connection()))
         using (SqlCommand cmd = new SqlCommand(query, con))
         {
-            cmd.Parameters.AddWithValue("@COURSE_ID", courseId);
-            cmd.Parameters.AddWithValue("@PART", semester);
-            cmd.Parameters.AddWithValue("@TYPE_ID", typeId);
-            cmd.Parameters.AddWithValue("@COMBINATION_GROUP", combinationGroup);
+            cmd.Parameters.Add("@COURSE_ID", SqlDbType.Int).Value = courseId;
+            cmd.Parameters.Add("@PART", SqlDbType.Int).Value = semester;
+            cmd.Parameters.Add("@TYPE_ID", SqlDbType.Int).Value = typeId;
+            cmd.Parameters.Add("@COMBINATION_GROUP", SqlDbType.VarChar, 50).Value = combinationGroup ?? "";
+
+            for (int i = 0; i < excludedIds.Count; i++)
+            {
+                cmd.Parameters.Add("@EXCL_" + i, SqlDbType.Int).Value = excludedIds[i];
+            }
 
             using (SqlDataAdapter da = new SqlDataAdapter(cmd))
             {
@@ -171,6 +196,8 @@ public class SemestersubjectsHelper
             ddl.DataBind();
         }
 
+        ddl.Items.Insert(0, new ListItem(" Select ", ""));
+
         if (hasExistingId)
         {
             ListItem item = ddl.Items.FindByValue(parsedExistingId.ToString());
@@ -179,6 +206,14 @@ public class SemestersubjectsHelper
                 ddl.ClearSelection();
                 item.Selected = true;
             }
+            else
+            {
+                ddl.SelectedIndex = 0;
+            }
+        }
+        else
+        {
+            ddl.SelectedIndex = 0;
         }
     }
 

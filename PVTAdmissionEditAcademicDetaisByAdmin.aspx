@@ -373,9 +373,9 @@
                                 <label class="form-label">Slecet VAC Subject<span class="text-danger">*</span></label>
                                 <asp:DropDownList ID="ddl_VAC" runat="server" class="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddl_VAC_SelectedIndexChangedCS"></asp:DropDownList>
                             </div>
-                            <div class="col-sm-3" id="div_SEC" runat="server" onselectedindexchanged="ddl_SEC_SelectedIndexChangedCS">
+                            <div class="col-sm-3" id="div_SEC" runat="server">
                                 <label class="form-label">Slecet SEC Subject<span class="text-danger">*</span></label>
-                                <asp:DropDownList ID="ddl_SEC" runat="server" class="form-select">
+                                <asp:DropDownList ID="ddl_SEC" runat="server" class="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddl_SEC_SelectedIndexChangedCS">
                                 </asp:DropDownList>
                             </div>
                             <div class="col-sm-3" id="div_GE" runat="server">

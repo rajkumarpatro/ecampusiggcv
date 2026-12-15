@@ -132,12 +132,26 @@ public partial class PVTAdmissionEditAcademicDetaisByAdmin : System.Web.UI.Page
         }
         if (smester == 3)
         {
+            semestersubjectshelper.GetSemesterTypeSubjects(ddl_GE, courseId, 3, 1, selectedSubjects, Combinationgroup);
             semestersubjectshelper.GetSemesterTypeSubjects(ddl_DSE, courseId, 3, 2, selectedSubjects, Combinationgroup);
+            semestersubjectshelper.GetSemesterTypeSubjects(ddl_SEC, courseId, 3, 4, selectedSubjects, Combinationgroup);
+            semestersubjectshelper.GetSemesterTypeSubjects(ddl_VAC, courseId, 3, 6, selectedSubjects, Combinationgroup);
+        }
+        else if (smester == 5)
+        {
+            semestersubjectshelper.GetSemesterTypeSubjects(ddl_GE, courseId, 5, 1, selectedSubjects, Combinationgroup);
+            semestersubjectshelper.GetSemesterTypeSubjects(ddl_DSE, courseId, 5, 2, selectedSubjects, Combinationgroup);
+            semestersubjectshelper.GetSemesterTypeSubjects(ddl_SEC, courseId, 5, 4, selectedSubjects, Combinationgroup);
+            semestersubjectshelper.GetSemesterTypeSubjects(ddl_VAC, courseId, 5, 6, selectedSubjects, Combinationgroup);
         }
         semestersubjectshelper.GetSemesterTypeSubjects(ddl_VAC_1, courseId, 1, 6, selectedSubjects, Combinationgroup);
         semestersubjectshelper.GetSemesterTypeSubjects(ddl_GE_1, courseId, 1, 1, selectedSubjects, Combinationgroup);
         semestersubjectshelper.GetSemesterTypeSubjects(ddl_GE_2, courseId, 2, 1, selectedSubjects, Combinationgroup);
         semestersubjectshelper.GetSemesterTypeSubjects(ddl_SEC_2, courseId, 2, 4, selectedSubjects, Combinationgroup);
+        semestersubjectshelper.GetSemesterTypeSubjects(ddl_VAC_3, courseId, 3, 6, selectedSubjects, Combinationgroup);
+        semestersubjectshelper.GetSemesterTypeSubjects(ddl_GE_3, courseId, 3, 1, selectedSubjects, Combinationgroup);
+        semestersubjectshelper.GetSemesterTypeSubjects(ddl_GE_4, courseId, 4, 1, selectedSubjects, Combinationgroup);
+        semestersubjectshelper.GetSemesterTypeSubjects(ddl_SEC_4, courseId, 4, 4, selectedSubjects, Combinationgroup);
         semestersubjectshelper.GetSemesterTypeSubjects(ddl_DSE_3, courseId, 3, 2, selectedSubjects, Combinationgroup);
         semestersubjectshelper.GetSemesterTypeSubjects(ddl_DSE_4, courseId, 4, 2, selectedSubjects, Combinationgroup);
 
@@ -149,13 +163,14 @@ public partial class PVTAdmissionEditAcademicDetaisByAdmin : System.Web.UI.Page
 
         using (SqlConnection con = new SqlConnection(Connection.My_Connection()))
         {
-            string query = @"SELECT A.REGISTRATION_ID, A.COURSE_ID, A.SEMESTER,C.CourseName,A.STUDENT_NAME,
+            string query = @"SELECT TOP 1 A.REGISTRATION_ID, A.COURSE_ID, A.SEMESTER,C.CourseName,A.STUDENT_NAME,
                          A.REGISTRATION_TYPE, A.COMBINATION, A.COMBINATION_SUBJECTS,
                          ASS.REGISTRATION_SEMESTER_ID
                          FROM PVT_ADMISSION A
-                         INNER JOIN PVT_ADMISSION_SEMESTER ASS ON A.REGISTRATION_ID = ASS.REGISTRATION_ID
+                         INNER JOIN PVT_ADMISSION_SEMESTER ASS ON A.REGISTRATION_ID = ASS.REGISTRATION_ID AND A.SEMESTER = ASS.SEMESTER
                          INNER JOIN tbl_Course C ON A.COURSE_ID = C.CourseId
-                         WHERE A.REGISTRATION_ID = @REGISTRATION_ID";
+                         WHERE A.REGISTRATION_ID = @REGISTRATION_ID
+                         ORDER BY ASS.REGISTRATION_SEMESTER_ID DESC";
 
             using (SqlCommand cmd = new SqlCommand(query, con))
             {
@@ -263,6 +278,7 @@ public partial class PVTAdmissionEditAcademicDetaisByAdmin : System.Web.UI.Page
                 {
                     int registrationSemesterId = Convert.ToInt32(lbl_registrationSemesterId.Text);
                     int courseId = Convert.ToInt32(lbl_courseId.Text);
+                    int sem = Convert.ToInt32(lbl_semester.Text);
                     string Combinationgroup = lbl_Combinationgroup.Text.Trim();
 
                     string subQuery = string.Format("SELECT * FROM PVT_ADMISSION_ALL_SEMESTER_SUBJECTS WHERE REGISTRATION_SEMESTER_ID = @REG_SEM_ID");
@@ -294,16 +310,23 @@ public partial class PVTAdmissionEditAcademicDetaisByAdmin : System.Web.UI.Page
                                 semestersubjectshelper.GetSelectedSemesterSubjects(ddl_GE_4, courseId, 4, 1, row["GE_SEM_4"], Combinationgroup);
                                 semestersubjectshelper.GetSelectedSemesterSubjects(ddl_DSE_4, courseId, 4, 2, row["DSE_SEM_4"], Combinationgroup);
 
-                                if (string.IsNullOrEmpty(row["GE_SEM_3"].ToString()) && string.IsNullOrEmpty(row["GE_SEM_4"].ToString()))
+                                if (lbl_semester.Text == "5")
                                 {
-                                    ddl_GEorDSE.SelectedValue = "DSE";
+                                    if (string.IsNullOrEmpty(row["GE_SEM_3"].ToString()) && string.IsNullOrEmpty(row["GE_SEM_4"].ToString()))
+                                    {
+                                        ddl_GEorDSE.SelectedValue = "DSE";
+                                    }
+                                    else if (string.IsNullOrEmpty(row["DSE_SEM_3"].ToString()) && string.IsNullOrEmpty(row["DSE_SEM_4"].ToString()))
+                                    {
+                                        ddl_GEorDSE.SelectedValue = "GE";
+                                    }
+                                    ddl_GEorDSE_SelectedIndexChanged(ddl_GEorDSE, EventArgs.Empty);
+                                    div_4and5.Visible = true;
                                 }
-                                else if (string.IsNullOrEmpty(row["DSE_SEM_3"].ToString()) && string.IsNullOrEmpty(row["DSE_SEM_4"].ToString()))
+                                else
                                 {
-                                    ddl_GEorDSE.SelectedValue = "GE";
+                                    div_4and5.Visible = false;
                                 }
-                                ddl_GEorDSE_SelectedIndexChanged(ddl_GEorDSE, EventArgs.Empty);
-                                div_4and5.Visible = true;
                                 Sub_select.Visible = true;
 
                             }
@@ -320,6 +343,7 @@ public partial class PVTAdmissionEditAcademicDetaisByAdmin : System.Web.UI.Page
                 {
                     int registrationSemesterId = Convert.ToInt32(lbl_registrationSemesterId.Text);
                     int courseId = Convert.ToInt32(lbl_courseId.Text);
+                    int sem = Convert.ToInt32(lbl_semester.Text);
 
                     string subQuery = string.Format("SELECT SUBJECT_ID, TYPE_ID FROM PVT_ADMISSION_SEMESTER_SUBJECT WHERE REGISTRATION_SEMESTER_ID = @REG_SEM_ID");
 
@@ -337,19 +361,29 @@ public partial class PVTAdmissionEditAcademicDetaisByAdmin : System.Web.UI.Page
 
                             if (typeId == 1)
                             {
-                                semestersubjectshelper.GetSelectedSemesterSubjects(ddl_GE, courseId, 1, 1, subjectId, lbl_Combinationgroup.Text.Trim());
+                                if (sem == 3)
+                                {
+                                    ddl_GEorDSE.SelectedValue = "GE";
+                                    ddl_GEorDSE_SelectedIndexChanged(ddl_GEorDSE, EventArgs.Empty);
+                                }
+                                semestersubjectshelper.GetSelectedSemesterSubjects(ddl_GE, courseId, sem, 1, subjectId, lbl_Combinationgroup.Text.Trim());
                             }
                             else if (typeId == 2)
                             {
-                                semestersubjectshelper.GetSelectedSemesterSubjects(ddl_DSE, courseId, 1, 2, subjectId, lbl_Combinationgroup.Text.Trim());
+                                if (sem == 3)
+                                {
+                                    ddl_GEorDSE.SelectedValue = "DSE";
+                                    ddl_GEorDSE_SelectedIndexChanged(ddl_GEorDSE, EventArgs.Empty);
+                                }
+                                semestersubjectshelper.GetSelectedSemesterSubjects(ddl_DSE, courseId, sem, 2, subjectId, lbl_Combinationgroup.Text.Trim());
                             }
                             else if (typeId == 4)
                             {
-                                semestersubjectshelper.GetSelectedSemesterSubjects(ddl_SEC, courseId, 1, 4, subjectId, lbl_Combinationgroup.Text.Trim());
+                                semestersubjectshelper.GetSelectedSemesterSubjects(ddl_SEC, courseId, sem, 4, subjectId, lbl_Combinationgroup.Text.Trim());
                             }
                             else if (typeId == 6)
                             {
-                                semestersubjectshelper.GetSelectedSemesterSubjects(ddl_VAC, courseId, 1, 6, subjectId, lbl_Combinationgroup.Text.Trim());
+                                semestersubjectshelper.GetSelectedSemesterSubjects(ddl_VAC, courseId, sem, 6, subjectId, lbl_Combinationgroup.Text.Trim());
                             }
                         }
                     }
@@ -862,13 +896,13 @@ public partial class PVTAdmissionEditAcademicDetaisByAdmin : System.Web.UI.Page
         {
             if (lbl_semester.Text == "3")
             {
-                string selectedSubjects = ddl_GE_2.SelectedValue.ToString();
+                string selectedSubjects = ddl_GE_1.SelectedValue + "," + ddl_GE_2.SelectedValue;
                 int courseId = Convert.ToInt32(lbl_courseId.Text);
                 semestersubjectshelper.GetSemesterTypeSubjects(ddl_GE, courseId, 3, 1, selectedSubjects, lbl_Combinationgroup.Text.Trim());
             }
             if (lbl_semester.Text == "5")
             {
-                string selectedSubjects = ddl_GE_2.SelectedValue.ToString();
+                string selectedSubjects = ddl_GE_1.SelectedValue + "," + ddl_GE_2.SelectedValue;
                 int courseId = Convert.ToInt32(lbl_courseId.Text);
                 semestersubjectshelper.GetSemesterTypeSubjects(ddl_GE_4, courseId, 4, 1, selectedSubjects, lbl_Combinationgroup.Text.Trim());
             } 
@@ -1193,7 +1227,7 @@ public partial class PVTAdmissionEditAcademicDetaisByAdmin : System.Web.UI.Page
             if (div_GE.Visible && ddl_GE.SelectedIndex > 0)
             {
                 int geSubjectId = Convert.ToInt32(ddl_GE.SelectedValue);
-                AddSubjectTypeFee(geSubjectId);
+                AddSubjectTypeFee(geSubjectId, false);
             }
             else
             {
@@ -1204,7 +1238,7 @@ public partial class PVTAdmissionEditAcademicDetaisByAdmin : System.Web.UI.Page
             if (div_DSE.Visible && ddl_DSE.SelectedIndex > 0)
             {
                 int dseSubjectId = Convert.ToInt32(ddl_DSE.SelectedValue);
-                AddSubjectTypeFee(dseSubjectId);
+                AddSubjectTypeFee(dseSubjectId, true);
             }
             else
             {
@@ -1263,7 +1297,7 @@ public partial class PVTAdmissionEditAcademicDetaisByAdmin : System.Web.UI.Page
         lbl_TOTAL.Visible = true;
     }
 
-    private void AddSubjectTypeFee(int subjectId)
+    private void AddSubjectTypeFee(int subjectId, bool isDse)
     {
         using (SqlConnection con = new SqlConnection(Connection.My_Connection()))
         {
@@ -1280,9 +1314,11 @@ public partial class PVTAdmissionEditAcademicDetaisByAdmin : System.Web.UI.Page
                 if (result != null && result != DBNull.Value)
                 {
                     string subType = result.ToString().Trim().ToUpper();
-                    if (div_GE.Visible && ddl_GE.SelectedIndex > 0)
+                    bool isPractical = (subType == "PR" || subType == "PRACTICAL");
+
+                    if (!isDse)
                     {
-                        if (subType == "PR" || subType == "PRACTICAL")
+                        if (isPractical)
                         {
                             lbl_GePrFees.Text = "100";
                             lbl_GeNprFees.Text = "0";
@@ -1295,13 +1331,7 @@ public partial class PVTAdmissionEditAcademicDetaisByAdmin : System.Web.UI.Page
                     }
                     else
                     {
-                        lbl_GeNprFees.Text = "0";
-                        lbl_GePrFees.Text = "0";
-                    }
-
-                    if (div_DSE.Visible && ddl_DSE.SelectedIndex > 0)
-                    {
-                        if (subType == "PR" || subType == "PRACTICAL")
+                        if (isPractical)
                         {
                             lbl_DsePrFees.Text = "100";
                             lbl_DseNprFees.Text = "0";
@@ -1312,12 +1342,6 @@ public partial class PVTAdmissionEditAcademicDetaisByAdmin : System.Web.UI.Page
                             lbl_DsePrFees.Text = "0";
                         }
                     }
-                    else
-                    {
-                        lbl_DseNprFees.Text = "0";
-                        lbl_DsePrFees.Text = "0";
-                    }
-
                 }
             }
         }

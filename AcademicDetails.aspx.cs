@@ -60,12 +60,13 @@ public partial class AcademicDetails : System.Web.UI.Page
                 lbl_StudentType.Text = Session["StudentType"].ToString();
             }
 
-            // --- 2. FETCH STUDENT DETAILS & SET VIEWSTATE PROPERTY ---
-            if (Convert.ToInt32(lbl_id.Text) > 0)
+            // --- 2. REFRESH CORE ACADEMIC METADATA FROM DB (AVOID STALE SESSION) ---
+            if (registrationId > 0)
             {
-                GetStudentDetailsByRegistrationId(Convert.ToInt32(lbl_id.Text));
+                RefreshCoreStudentMetadata(registrationId);
             }
-             
+
+            // --- 3. LOAD COMBINATION GROUP BEFORE LOADING SUBJECT DROPDOWNS ---
             if (!string.IsNullOrEmpty(lblCOMBINATION.Text) && !string.IsNullOrEmpty(lbl_Courseid.Text))
             {
                 DataTable dtComb = GetCombinationDetails(lblCOMBINATION.Text, lbl_Courseid.Text);
@@ -83,6 +84,12 @@ public partial class AcademicDetails : System.Web.UI.Page
                     }
                 }
             }
+
+            if (registrationId > 0)
+            {
+                GetStudentDetailsByRegistrationId(registrationId);
+            }
+
             SetSemesterSubjects();
             GetCourseName();
             //BindSemesterSubjects();
@@ -113,6 +120,54 @@ public partial class AcademicDetails : System.Web.UI.Page
         }
     }
     
+    private void RefreshCoreStudentMetadata(int registrationId)
+    {
+        try
+        {
+            string regType = (lbl_StudentType.Text ?? "").Trim().ToUpper();
+            bool isPrivate = (regType == "PVT" || regType == "PRIVATE");
+
+            using (SqlConnection con = new SqlConnection(Connection.My_Connection()))
+            {
+                con.Open();
+                if (string.IsNullOrEmpty(regType))
+                {
+                    using (SqlCommand checkPvtCmd = new SqlCommand("SELECT COUNT(*) FROM PVT_ADMISSION WHERE REGISTRATION_ID=@REG_ID", con))
+                    {
+                        checkPvtCmd.Parameters.Add("@REG_ID", SqlDbType.Int).Value = registrationId;
+                        isPrivate = Convert.ToInt32(checkPvtCmd.ExecuteScalar()) > 0;
+                    }
+                }
+
+                string tableName = isPrivate ? "PVT_ADMISSION" : "ADMISSION";
+                string query = string.Format("SELECT REGISTRATION_TYPE, SEMESTER, COURSE_ID, COMBINATION, COMBINATION_SUBJECTS FROM {0} WHERE REGISTRATION_ID = @REG_ID", tableName);
+                using (SqlCommand cmd = new SqlCommand(query, con))
+                {
+                    cmd.Parameters.Add("@REG_ID", SqlDbType.Int).Value = registrationId;
+                    using (SqlDataReader dr = cmd.ExecuteReader())
+                    {
+                        if (dr.Read())
+                        {
+                            if (dr["REGISTRATION_TYPE"] != DBNull.Value) lbl_RegistrationType.Text = dr["REGISTRATION_TYPE"].ToString();
+                            if (dr["SEMESTER"] != DBNull.Value) hf_semester.Text = dr["SEMESTER"].ToString();
+                            if (dr["COURSE_ID"] != DBNull.Value)
+                            {
+                                hf_admissionclass.Text = dr["COURSE_ID"].ToString();
+                                lbl_Courseid.Text = dr["COURSE_ID"].ToString();
+                            }
+                            if (dr["COMBINATION"] != DBNull.Value) lblCOMBINATION.Text = dr["COMBINATION"].ToString();
+                            if (dr["COMBINATION_SUBJECTS"] != DBNull.Value) lblCOMBINATION_SUBJECTS.Text = dr["COMBINATION_SUBJECTS"].ToString();
+                        }
+                    }
+                }
+            }
+        }
+        catch
+        {
+            // Fallback to existing session values if DB read fails
+        }
+    }
+
     public void btn_disabledorEnabled(string studentType)
     {
         if (string.IsNullOrEmpty(lbl_id.Text)) return;
@@ -369,16 +424,23 @@ public partial class AcademicDetails : System.Web.UI.Page
                                 semestersubjectshelper.GetSelectedSemesterSubjects(ddl_GE_4, courseId, 4, 1, row["GE_SEM_4"], Combinationgroup);
                                 semestersubjectshelper.GetSelectedSemesterSubjects(ddl_DSE_4, courseId, 4, 2, row["DSE_SEM_4"], Combinationgroup);
                                  
-                                if (string.IsNullOrEmpty(row["GE_SEM_3"].ToString()) && string.IsNullOrEmpty(row["GE_SEM_4"].ToString()))
-                                { 
-                                    ddl_GEorDSE.SelectedValue = "DSE";
-                                } 
-                                else if (string.IsNullOrEmpty(row["DSE_SEM_3"].ToString()) && string.IsNullOrEmpty(row["DSE_SEM_4"].ToString()))
+                                if (hf_semester.Text.Trim() == "5")
                                 {
-                                    ddl_GEorDSE.SelectedValue = "GE";
+                                    if (string.IsNullOrEmpty(row["GE_SEM_3"].ToString()) && string.IsNullOrEmpty(row["GE_SEM_4"].ToString()))
+                                    {
+                                        ddl_GEorDSE.SelectedValue = "DSE";
+                                    }
+                                    else if (string.IsNullOrEmpty(row["DSE_SEM_3"].ToString()) && string.IsNullOrEmpty(row["DSE_SEM_4"].ToString()))
+                                    {
+                                        ddl_GEorDSE.SelectedValue = "GE";
+                                    }
+                                    ddl_GEorDSE_SelectedIndexChanged(ddl_GEorDSE, EventArgs.Empty);
+                                    div_4and5.Visible = true;
                                 }
-                                ddl_GEorDSE_SelectedIndexChanged(ddl_GEorDSE, EventArgs.Empty);
-                                div_4and5.Visible = true;
+                                else
+                                {
+                                    div_4and5.Visible = false;
+                                }
                                 Sub_select.Visible = true;
 
                             }
@@ -395,6 +457,7 @@ public partial class AcademicDetails : System.Web.UI.Page
                 {
                     int registrationSemesterId = Convert.ToInt32(lbl_RegistrationSemesterId.Text);
                     int courseId = Convert.ToInt32(hf_admissionclass.Text);
+                    int currentSem = Convert.ToInt32(hf_semester.Text);
 
                     string subQuery = string.Format("SELECT SUBJECT_ID, TYPE_ID FROM {0} WHERE REGISTRATION_SEMESTER_ID = @REG_SEM_ID", tblSemesterSubject);
 
@@ -405,6 +468,27 @@ public partial class AcademicDetails : System.Web.UI.Page
                         DataTable dtSub = new DataTable();
                         new SqlDataAdapter(subCmd).Fill(dtSub);
 
+                        // Set GE/DSE toggle FIRST so ddl_GEorDSE_SelectedIndexChanged never clears the bound selection
+                        if (currentSem == 3 || currentSem == 5)
+                        {
+                            foreach (DataRow subRow in dtSub.Rows)
+                            {
+                                int tId = subRow["TYPE_ID"] != DBNull.Value ? Convert.ToInt32(subRow["TYPE_ID"]) : 0;
+                                if (tId == 1)
+                                {
+                                    ddl_GEorDSE.SelectedValue = "GE";
+                                    ddl_GEorDSE_SelectedIndexChanged(ddl_GEorDSE, EventArgs.Empty);
+                                    break;
+                                }
+                                else if (tId == 2)
+                                {
+                                    ddl_GEorDSE.SelectedValue = "DSE";
+                                    ddl_GEorDSE_SelectedIndexChanged(ddl_GEorDSE, EventArgs.Empty);
+                                    break;
+                                }
+                            }
+                        }
+
                         foreach (DataRow subRow in dtSub.Rows)
                         {
                             int typeId = subRow["TYPE_ID"] != DBNull.Value ? Convert.ToInt32(subRow["TYPE_ID"]) : 0;
@@ -412,27 +496,19 @@ public partial class AcademicDetails : System.Web.UI.Page
 
                             if (typeId == 1)
                             {
-                                semestersubjectshelper.GetSelectedSemesterSubjects(ddl_GE, courseId, Convert.ToInt32(hf_semester.Text), 1, subjectId, lbl_Combinationgroup.Text.Trim());
-                                if (hf_semester.Text == "3")
-                                {
-                                    ddl_GEorDSE.SelectedValue = "GE";
-                                }
+                                semestersubjectshelper.GetSelectedSemesterSubjects(ddl_GE, courseId, currentSem, 1, subjectId, lbl_Combinationgroup.Text.Trim());
                             }
                             else if (typeId == 2)
                             {
-                                semestersubjectshelper.GetSelectedSemesterSubjects(ddl_DSE, courseId, Convert.ToInt32(hf_semester.Text), 2, subjectId, lbl_Combinationgroup.Text.Trim());
-                                if (hf_semester.Text == "3")
-                                {
-                                    ddl_GEorDSE.SelectedValue = "DSE";
-                                }
+                                semestersubjectshelper.GetSelectedSemesterSubjects(ddl_DSE, courseId, currentSem, 2, subjectId, lbl_Combinationgroup.Text.Trim());
                             }
                             else if (typeId == 4)
                             {
-                                semestersubjectshelper.GetSelectedSemesterSubjects(ddl_SEC, courseId, Convert.ToInt32(hf_semester.Text), 4, subjectId, lbl_Combinationgroup.Text.Trim());
+                                semestersubjectshelper.GetSelectedSemesterSubjects(ddl_SEC, courseId, currentSem, 4, subjectId, lbl_Combinationgroup.Text.Trim());
                             }
                             else if (typeId == 6)
                             {
-                                semestersubjectshelper.GetSelectedSemesterSubjects(ddl_VAC, courseId, Convert.ToInt32(hf_semester.Text), 6, subjectId, lbl_Combinationgroup.Text.Trim());
+                                semestersubjectshelper.GetSelectedSemesterSubjects(ddl_VAC, courseId, currentSem, 6, subjectId, lbl_Combinationgroup.Text.Trim());
                             }
                         }
                     }
@@ -450,22 +526,17 @@ public partial class AcademicDetails : System.Web.UI.Page
     {
         string cid = hf_admissionclass.Text;
 
-        SqlConnection con = new SqlConnection(Connection.My_Connection());
-
-        SqlCommand cmd = new SqlCommand("SELECT CourseName FROM tbl_Course WHERE CourseId = @CourseId", con);
-
-        cmd.Parameters.AddWithValue("@CourseId", cid);
-
-        con.Open();
-
-        object result = cmd.ExecuteScalar();
-
-        if (result != null)
+        using (SqlConnection con = new SqlConnection(Connection.My_Connection()))
+        using (SqlCommand cmd = new SqlCommand("SELECT CourseName FROM tbl_Course WHERE CourseId = @CourseId", con))
         {
-            lblCourseName.Text = result.ToString();
+            cmd.Parameters.AddWithValue("@CourseId", cid);
+            con.Open();
+            object result = cmd.ExecuteScalar();
+            if (result != null)
+            {
+                lblCourseName.Text = result.ToString();
+            }
         }
-
-        con.Close();
     }
 
     protected void FillAcademicDetails(int registrationId, string StudentType = "")
@@ -604,49 +675,42 @@ public partial class AcademicDetails : System.Web.UI.Page
                 }
 
                 // ================= GET SUBJECT DETAILS =================
-                string subQuery = string.Format(@" SELECT SUBJECT_ID, TYPE_ID FROM {0} WHERE REGISTRATION_SEMESTER_ID = ( SELECT TOP 1 REGISTRATION_SEMESTER_ID FROM {1} WHERE REGISTRATION_ID = @REGISTRATION_ID ORDER BY REGISTRATION_SEMESTER_ID DESC )", tblSemesterSubject, tblAdmissionSemester);
-
-                using (SqlCommand subCmd = new SqlCommand(subQuery, con))
+                // Use the exact current-semester REGISTRATION_SEMESTER_ID resolved by GetStudentDetailsByRegistrationId
+                int currentRegSemId = 0;
+                int.TryParse(lbl_RegistrationSemesterId.Text, out currentRegSemId);
+                if (currentRegSemId > 0)
                 {
-                    subCmd.Parameters.AddWithValue("@REGISTRATION_ID", registrationId);
-                    SqlDataAdapter daSub = new SqlDataAdapter(subCmd);
-                    DataTable dtSub = new DataTable();
-                    daSub.Fill(dtSub);
+                    string subQuery = string.Format(@"SELECT SUBJECT_ID, TYPE_ID FROM {0} WHERE REGISTRATION_SEMESTER_ID = @REG_SEM_ID", tblSemesterSubject);
 
-                    foreach (DataRow subRow in dtSub.Rows)
+                    using (SqlCommand subCmd = new SqlCommand(subQuery, con))
                     {
-                        int typeId = Convert.ToInt32(subRow["TYPE_ID"]);
-                        string subjectId = subRow["SUBJECT_ID"].ToString();
+                        subCmd.Parameters.Add("@REG_SEM_ID", SqlDbType.Int).Value = currentRegSemId;
+                        SqlDataAdapter daSub = new SqlDataAdapter(subCmd);
+                        DataTable dtSub = new DataTable();
+                        daSub.Fill(dtSub);
 
-                        if (typeId == 1) // GE
+                        foreach (DataRow subRow in dtSub.Rows)
                         {
-                            if (ddl_GE.Items.FindByValue(subjectId) != null)
+                            int typeId = Convert.ToInt32(subRow["TYPE_ID"]);
+                            string subjectId = subRow["SUBJECT_ID"].ToString();
+
+                            if (typeId == 1 && ddl_GE.Items.FindByValue(subjectId) != null)
                             {
-                                ddl_GE.SelectedValue = subjectId; 
+                                ddl_GE.SelectedValue = subjectId;
                             }
-                        }
-                        else if (typeId == 2) // DSE
-                        {
-                            if (ddl_DSE.Items.FindByValue(subjectId) != null)
+                            else if (typeId == 2 && ddl_DSE.Items.FindByValue(subjectId) != null)
                             {
-                                ddl_DSE.SelectedValue = subjectId; 
+                                ddl_DSE.SelectedValue = subjectId;
                             }
-                        }
-                        else if (typeId == 4) // SEC
-                        {
-                            if (ddl_SEC.Items.FindByValue(subjectId) != null)
+                            else if (typeId == 4 && ddl_SEC.Items.FindByValue(subjectId) != null)
                             {
                                 ddl_SEC.SelectedValue = subjectId;
                             }
-                        } 
-                        else if (typeId == 6) // VAC
-                        {
-                            if (ddl_VAC.Items.FindByValue(subjectId) != null)
+                            else if (typeId == 6 && ddl_VAC.Items.FindByValue(subjectId) != null)
                             {
                                 ddl_VAC.SelectedValue = subjectId;
                             }
                         }
-                         
                     }
                 }
 
@@ -1209,7 +1273,7 @@ public partial class AcademicDetails : System.Web.UI.Page
             if (div_GE.Visible && ddl_GE.SelectedIndex > 0)
             {
                 int geSubjectId = Convert.ToInt32(ddl_GE.SelectedValue);
-                AddSubjectTypeFee(geSubjectId);
+                AddSubjectTypeFee(geSubjectId, false);
             }
             else
             {
@@ -1220,7 +1284,7 @@ public partial class AcademicDetails : System.Web.UI.Page
             if (div_DSE.Visible && ddl_DSE.SelectedIndex > 0)
             {
                 int dseSubjectId = Convert.ToInt32(ddl_DSE.SelectedValue);
-                AddSubjectTypeFee(dseSubjectId);
+                AddSubjectTypeFee(dseSubjectId, true);
             }
             else
             {
@@ -1280,7 +1344,7 @@ public partial class AcademicDetails : System.Web.UI.Page
     } 
     #endregion
 
-    private void AddSubjectTypeFee(int subjectId)
+    private void AddSubjectTypeFee(int subjectId, bool isDse)
     {
         using (SqlConnection con = new SqlConnection(Connection.My_Connection()))
         { 
@@ -1289,7 +1353,7 @@ public partial class AcademicDetails : System.Web.UI.Page
 
             using (SqlCommand cmd = new SqlCommand(query, con))
             {
-                cmd.Parameters.AddWithValue("@SUBJECT_ID", subjectId);
+                cmd.Parameters.Add("@SUBJECT_ID", SqlDbType.Int).Value = subjectId;
 
                 con.Open();
                 object result = cmd.ExecuteScalar();
@@ -1297,44 +1361,18 @@ public partial class AcademicDetails : System.Web.UI.Page
                 if (result != null && result != DBNull.Value)
                 {
                     string subType = result.ToString().Trim().ToUpper();
-                    if (div_GE.Visible && ddl_GE.SelectedIndex > 0)
-                    {
-                        if (subType == "PR" || subType == "PRACTICAL")
-                        {
-                            lbl_GePrFees.Text = "100";
-                            lbl_GeNprFees.Text = "0";
-                        }
-                        else
-                        {
-                            lbl_GeNprFees.Text = "50";
-                            lbl_GePrFees.Text = "0";
-                        }
-                    }
-                    else
-                    {
-                        lbl_GeNprFees.Text = "0";
-                        lbl_GePrFees.Text = "0";
-                    }
-                       
-                    if (div_DSE.Visible && ddl_DSE.SelectedIndex > 0)
-                    {
-                        if (subType == "PR" || subType == "PRACTICAL")
-                        { 
-                            lbl_DsePrFees.Text = "100";
-                            lbl_DseNprFees.Text = "0"; 
-                        }
-                        else
-                        {
-                            lbl_DseNprFees.Text = "50";
-                            lbl_DsePrFees.Text = "0"; 
-                        }
-                    }
-                    else
-                    {
-                        lbl_DseNprFees.Text = "0";
-                        lbl_DsePrFees.Text = "0";
-                    }
+                    bool isPractical = (subType == "PR" || subType == "PRACTICAL");
 
+                    if (!isDse)
+                    {
+                        lbl_GePrFees.Text = isPractical ? "100" : "0";
+                        lbl_GeNprFees.Text = isPractical ? "0" : "50";
+                    }
+                    else
+                    {
+                        lbl_DsePrFees.Text = isPractical ? "100" : "0";
+                        lbl_DseNprFees.Text = isPractical ? "0" : "50";
+                    }
                 }
             }
         }
@@ -1388,7 +1426,20 @@ public partial class AcademicDetails : System.Web.UI.Page
         }
         if (smester == 3)
         { 
+            semestersubjectshelper.GetSemesterTypeSubjects(ddl_VAC, courseId, 3, 6, selectedSubjects, Combinationgroup);
+            semestersubjectshelper.GetSemesterTypeSubjects(ddl_GE, courseId, 3, 1, selectedSubjects, Combinationgroup);
             semestersubjectshelper.GetSemesterTypeSubjects(ddl_DSE, courseId, 3, 2, selectedSubjects, Combinationgroup); 
+        }
+        if (smester == 5)
+        {
+            semestersubjectshelper.GetSemesterTypeSubjects(ddl_VAC, courseId, 5, 6, selectedSubjects, Combinationgroup);
+            semestersubjectshelper.GetSemesterTypeSubjects(ddl_SEC, courseId, 5, 4, selectedSubjects, Combinationgroup);
+            semestersubjectshelper.GetSemesterTypeSubjects(ddl_GE, courseId, 5, 1, selectedSubjects, Combinationgroup);
+            semestersubjectshelper.GetSemesterTypeSubjects(ddl_DSE, courseId, 5, 2, selectedSubjects, Combinationgroup);
+            semestersubjectshelper.GetSemesterTypeSubjects(ddl_VAC_3, courseId, 3, 6, selectedSubjects, Combinationgroup);
+            semestersubjectshelper.GetSemesterTypeSubjects(ddl_GE_3, courseId, 3, 1, selectedSubjects, Combinationgroup);
+            semestersubjectshelper.GetSemesterTypeSubjects(ddl_SEC_4, courseId, 4, 4, selectedSubjects, Combinationgroup);
+            semestersubjectshelper.GetSemesterTypeSubjects(ddl_GE_4, courseId, 4, 1, selectedSubjects, Combinationgroup);
         }
         semestersubjectshelper.GetSemesterTypeSubjects(ddl_VAC_1, courseId, 1, 6, selectedSubjects, Combinationgroup);
         semestersubjectshelper.GetSemesterTypeSubjects(ddl_GE_1, courseId, 1, 1, selectedSubjects, Combinationgroup);
@@ -1546,13 +1597,13 @@ public partial class AcademicDetails : System.Web.UI.Page
         {
         if (hf_semester.Text == "3")
         {
-            string selectedSubjects = ddl_GE_2.SelectedValue.ToString();
+            string selectedSubjects = ddl_GE_1.SelectedValue + "," + ddl_GE_2.SelectedValue;
             int courseId = Convert.ToInt32(hf_admissionclass.Text);
             semestersubjectshelper.GetSemesterTypeSubjects(ddl_GE, courseId, 3, 1, selectedSubjects, lbl_Combinationgroup.Text.Trim());
         }
         if (hf_semester.Text == "5")
         {
-            string selectedSubjects = ddl_GE_2.SelectedValue.ToString();
+            string selectedSubjects = ddl_GE_1.SelectedValue + "," + ddl_GE_2.SelectedValue;
             int courseId = Convert.ToInt32(hf_admissionclass.Text);
             semestersubjectshelper.GetSemesterTypeSubjects(ddl_GE_4, courseId, 4, 1, selectedSubjects, lbl_Combinationgroup.Text.Trim());
         }

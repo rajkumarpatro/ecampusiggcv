@@ -129,15 +129,29 @@ public partial class AdmissionEditAcademicDetaisByAdmin : System.Web.UI.Page
             semestersubjectshelper.GetSemesterTypeSubjects(ddl_SEC, courseId, 1, 4, selectedSubjects, Combinationgroup);
             semestersubjectshelper.GetSemesterTypeSubjects(ddl_VAC, courseId, 1, 6, selectedSubjects, Combinationgroup);
         }
-        if (smester == 3)
+        else if (smester == 3)
         {
+            semestersubjectshelper.GetSemesterTypeSubjects(ddl_GE, courseId, 3, 1, selectedSubjects, Combinationgroup);
             semestersubjectshelper.GetSemesterTypeSubjects(ddl_DSE, courseId, 3, 2, selectedSubjects, Combinationgroup);
+            semestersubjectshelper.GetSemesterTypeSubjects(ddl_SEC, courseId, 3, 4, selectedSubjects, Combinationgroup);
+            semestersubjectshelper.GetSemesterTypeSubjects(ddl_VAC, courseId, 3, 6, selectedSubjects, Combinationgroup);
+        }
+        else if (smester == 5)
+        {
+            semestersubjectshelper.GetSemesterTypeSubjects(ddl_GE, courseId, 5, 1, selectedSubjects, Combinationgroup);
+            semestersubjectshelper.GetSemesterTypeSubjects(ddl_DSE, courseId, 5, 2, selectedSubjects, Combinationgroup);
+            semestersubjectshelper.GetSemesterTypeSubjects(ddl_SEC, courseId, 5, 4, selectedSubjects, Combinationgroup);
+            semestersubjectshelper.GetSemesterTypeSubjects(ddl_VAC, courseId, 5, 6, selectedSubjects, Combinationgroup);
         }
         semestersubjectshelper.GetSemesterTypeSubjects(ddl_VAC_1, courseId, 1, 6, selectedSubjects, Combinationgroup);
         semestersubjectshelper.GetSemesterTypeSubjects(ddl_GE_1, courseId, 1, 1, selectedSubjects, Combinationgroup);
         semestersubjectshelper.GetSemesterTypeSubjects(ddl_GE_2, courseId, 2, 1, selectedSubjects, Combinationgroup);
         semestersubjectshelper.GetSemesterTypeSubjects(ddl_SEC_2, courseId, 2, 4, selectedSubjects, Combinationgroup);
+        semestersubjectshelper.GetSemesterTypeSubjects(ddl_VAC_3, courseId, 3, 6, selectedSubjects, Combinationgroup);
+        semestersubjectshelper.GetSemesterTypeSubjects(ddl_GE_3, courseId, 3, 1, selectedSubjects, Combinationgroup);
         semestersubjectshelper.GetSemesterTypeSubjects(ddl_DSE_3, courseId, 3, 2, selectedSubjects, Combinationgroup);
+        semestersubjectshelper.GetSemesterTypeSubjects(ddl_GE_4, courseId, 4, 1, selectedSubjects, Combinationgroup);
+        semestersubjectshelper.GetSemesterTypeSubjects(ddl_SEC_4, courseId, 4, 4, selectedSubjects, Combinationgroup);
         semestersubjectshelper.GetSemesterTypeSubjects(ddl_DSE_4, courseId, 4, 2, selectedSubjects, Combinationgroup);
 
     }
@@ -148,13 +162,14 @@ public partial class AdmissionEditAcademicDetaisByAdmin : System.Web.UI.Page
 
         using (SqlConnection con = new SqlConnection(Connection.My_Connection()))
         {
-            string query = @"SELECT A.REGISTRATION_ID, A.STUDENT_NAME, A.COURSE_ID, A.SEMESTER,C.CourseName,
+            string query = @"SELECT TOP 1 A.REGISTRATION_ID, A.STUDENT_NAME, A.COURSE_ID, A.SEMESTER,C.CourseName,
                          A.REGISTRATION_TYPE, A.COMBINATION, A.COMBINATION_SUBJECTS,
                          ASS.REGISTRATION_SEMESTER_ID
                          FROM ADMISSION A
-                         INNER JOIN ADMISSION_SEMESTER ASS ON A.REGISTRATION_ID = ASS.REGISTRATION_ID
+                         INNER JOIN ADMISSION_SEMESTER ASS ON A.REGISTRATION_ID = ASS.REGISTRATION_ID AND A.SEMESTER = ASS.SEMESTER
                          INNER JOIN tbl_Course C ON A.COURSE_ID = C.CourseId
-                         WHERE A.REGISTRATION_ID = @REGISTRATION_ID";
+                         WHERE A.REGISTRATION_ID = @REGISTRATION_ID
+                         ORDER BY ASS.REGISTRATION_SEMESTER_ID DESC";
 
             using (SqlCommand cmd = new SqlCommand(query, con))
             {
@@ -302,10 +317,13 @@ public partial class AdmissionEditAcademicDetaisByAdmin : System.Web.UI.Page
                                     {
                                         ddl_GEorDSE.SelectedValue = "GE";
                                     }
+                                    ddl_GEorDSE_SelectedIndexChanged(ddl_GEorDSE, EventArgs.Empty);
+                                    div_4and5.Visible = true;
                                 }
-                                
-                                ddl_GEorDSE_SelectedIndexChanged(ddl_GEorDSE, EventArgs.Empty);
-                                div_4and5.Visible = true;
+                                else
+                                {
+                                    div_4and5.Visible = false;
+                                }
                                 Sub_select.Visible = true;
 
                             }
@@ -340,19 +358,21 @@ public partial class AdmissionEditAcademicDetaisByAdmin : System.Web.UI.Page
 
                             if (typeId == 1)
                             {
-                                semestersubjectshelper.GetSelectedSemesterSubjects(ddl_GE, courseId, sem, 1, subjectId, lbl_Combinationgroup.Text.Trim());
                                 if (sem == 3)
                                 {
                                     ddl_GEorDSE.SelectedValue = "GE";
+                                    ddl_GEorDSE_SelectedIndexChanged(ddl_GEorDSE, EventArgs.Empty);
                                 }
+                                semestersubjectshelper.GetSelectedSemesterSubjects(ddl_GE, courseId, sem, 1, subjectId, lbl_Combinationgroup.Text.Trim());
                             }
                             else if (typeId == 2)
                             {
-                                semestersubjectshelper.GetSelectedSemesterSubjects(ddl_DSE, courseId, sem, 2, subjectId, lbl_Combinationgroup.Text.Trim());
                                 if (sem == 3)
                                 {
                                     ddl_GEorDSE.SelectedValue = "DSE";
+                                    ddl_GEorDSE_SelectedIndexChanged(ddl_GEorDSE, EventArgs.Empty);
                                 }
+                                semestersubjectshelper.GetSelectedSemesterSubjects(ddl_DSE, courseId, sem, 2, subjectId, lbl_Combinationgroup.Text.Trim());
                             }
                             else if (typeId == 4)
                             {
@@ -902,13 +922,13 @@ public partial class AdmissionEditAcademicDetaisByAdmin : System.Web.UI.Page
         {
             if (lbl_semester.Text == "3")
             {
-                string selectedSubjects = ddl_GE_2.SelectedValue.ToString();
+                string selectedSubjects = ddl_GE_1.SelectedValue + "," + ddl_GE_2.SelectedValue;
                 int courseId = Convert.ToInt32(lbl_courseId.Text);
                 semestersubjectshelper.GetSemesterTypeSubjects(ddl_GE, courseId, 3, 1, selectedSubjects, lbl_Combinationgroup.Text.Trim());
             }
             if (lbl_semester.Text == "5")
             {
-                string selectedSubjects = ddl_GE_2.SelectedValue.ToString();
+                string selectedSubjects = ddl_GE_1.SelectedValue + "," + ddl_GE_2.SelectedValue;
                 int courseId = Convert.ToInt32(lbl_courseId.Text);
                 semestersubjectshelper.GetSemesterTypeSubjects(ddl_GE_4, courseId, 4, 1, selectedSubjects, lbl_Combinationgroup.Text.Trim());
             } 

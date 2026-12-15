@@ -79,7 +79,7 @@ public partial class Student : System.Web.UI.MasterPage
         string semesterTable = isPrivate ? "PVT_ADMISSION_SEMESTER" : "ADMISSION_SEMESTER"; // Zaroorat ke hisaab se check kar lein
 
         string query = string.Format(@"
-        SELECT A.REGISTRATION_ID,
+        SELECT TOP 1 A.REGISTRATION_ID,
                A.COURSE_ID,
                A.SEMESTER,
                C.CourseName,
@@ -88,9 +88,10 @@ public partial class Student : System.Web.UI.MasterPage
                A.COMBINATION_SUBJECTS,
                ASS.REGISTRATION_SEMESTER_ID
         FROM {0} A
-        INNER JOIN {1} ASS ON A.REGISTRATION_ID = ASS.REGISTRATION_ID
+        INNER JOIN {1} ASS ON A.REGISTRATION_ID = ASS.REGISTRATION_ID AND A.SEMESTER = ASS.SEMESTER
         INNER JOIN tbl_Course C ON A.COURSE_ID = C.CourseId
-        WHERE A.REGISTRATION_ID = @REGISTRATION_ID", admissionTable, semesterTable);
+        WHERE A.REGISTRATION_ID = @REGISTRATION_ID
+        ORDER BY ASS.REGISTRATION_SEMESTER_ID DESC", admissionTable, semesterTable);
 
         using (SqlConnection con = new SqlConnection(Connection.My_Connection()))
         using (SqlCommand cmd = new SqlCommand(query, con))
