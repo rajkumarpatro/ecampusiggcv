@@ -1,10 +1,12 @@
-﻿using System;
+﻿using DocumentFormat.OpenXml.Bibliography;
+using DocumentFormat.OpenXml.Office.Word;
+using System;
 using System.Data;
 using System.Data.SqlClient;
-using System.Net.Mail;
-using System.Net;
-using System.Web.UI.WebControls;
 using System.Globalization;
+using System.Net;
+using System.Net.Mail;
+using System.Web.UI.WebControls;
 
 /// <summary>
 /// Summary description for UIHelper
@@ -889,33 +891,33 @@ public class AdmissionHelper
         }
     }
 
-    public void setAdmissionClassTypeEnable(DropDownList ddlDropdown)
+    public void setAdmissionClassTypeEnable(DropDownList ddlDropdown, string Studenttype)
     {
-        DataTable dt = new DataTable();
-
-        string query = @"SELECT DISTINCT COURSETYPE 
-                    FROM TBL_COURSE 
-                    WHERE CourseEnable = 'Yes' OR UPPER(CourseEnable) = 'TRUE'
-                    ORDER BY COURSETYPE DESC";
-
-        using (SqlConnection conn = new SqlConnection(Connection.My_Connection()))
-        using (SqlCommand cmd = new SqlCommand(query, conn))
-        using (SqlDataAdapter da = new SqlDataAdapter(cmd))
-        {
-            conn.Open();
-            da.Fill(dt);
-        }
+        string query = @"SELECT DISTINCT AD.R_TYPE
+                     FROM dbo.TBL_COURSE C
+                     INNER JOIN dbo.ADMISSION_ENABLE_DISABLE AD ON CAST(C.CourseId AS VARCHAR(50)) = AD.COURSE_ID
+                     WHERE (C.CourseEnable = 'Yes' OR UPPER(C.CourseEnable) = 'TRUE')
+                     AND AD.STUDENT_TYPE = @Studenttype
+                     GROUP BY AD.R_TYPE
+                     HAVING SUM(CASE WHEN UPPER(AD.ENABLE_DISABLE) = 'YES' THEN 1 ELSE 0 END) > 0
+                     ORDER BY AD.R_TYPE DESC";
 
         ddlDropdown.Items.Clear();
         ddlDropdown.Items.Add(new ListItem("-- Select Class Type --", ""));
 
-        if (dt.Rows.Count > 0)
+        using (SqlConnection con = new SqlConnection(Connection.My_Connection()))
         {
-            foreach (DataRow row in dt.Rows)
+            using (SqlCommand cmd = new SqlCommand(query, con))
             {
-                if (row["COURSETYPE"] != DBNull.Value && !string.IsNullOrEmpty(row["COURSETYPE"].ToString()))
+                cmd.Parameters.AddWithValue("@Studenttype", Studenttype);
+                con.Open();
+
+                using (SqlDataReader dr = cmd.ExecuteReader())
                 {
-                    ddlDropdown.Items.Add(new ListItem(row["COURSETYPE"].ToString(), row["COURSETYPE"].ToString()));
+                    while (dr.Read())
+                    {
+                        ddlDropdown.Items.Add(new ListItem(dr["R_TYPE"].ToString(), dr["R_TYPE"].ToString()));
+                    }
                 }
             }
         }
@@ -972,7 +974,7 @@ public class AdmissionHelper
         }
 
         ddlDropdown.Items.Clear();
-        ddlDropdown.Items.Add(new ListItem("-- Select Semester --", "0"));
+        ddlDropdown.Items.Add(new ListItem("-- Select Semester --", ""));
 
         foreach (DataRow row in dt.Rows)
         {
@@ -1121,7 +1123,7 @@ public class AdmissionHelper
         }
 
         ddlDropdown.Items.Clear();
-        ddlDropdown.Items.Add(new ListItem("-- Select Course --", "0"));
+        ddlDropdown.Items.Add(new ListItem("-- Select Course --", ""));
 
         foreach (DataRow row in dt.Rows)
         {

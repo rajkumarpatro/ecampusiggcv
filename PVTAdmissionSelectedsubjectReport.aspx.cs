@@ -27,7 +27,6 @@ public partial class PVTAdmissionSelectedsubjectReport : System.Web.UI.Page
             }
 
             admissionHelper.setAdmissionAllClassType(ddl_admissionclasstype);
-
             admissionHelper.setAdmissionAllClass(ddl_admissionclass, ddl_admissionclasstype.SelectedValue);
             ddl_admissionclass.Items.Insert(0, new ListItem("Select", ""));
             semestersubjectshelper.BindPart(ddl_part);

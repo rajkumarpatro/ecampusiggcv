@@ -15,7 +15,8 @@ public partial class PVTAdmissionApproveStatus : System.Web.UI.Page
     UIHelper uiHelper = new UIHelper();
     sql_operations op = new sql_operations();
     AdmissionHelper admissionHelper = new AdmissionHelper();
-
+    SemestersubjectsHelper semestersubjectshelper = new SemestersubjectsHelper();
+   
     protected void Page_Load(object sender, EventArgs e)
     {
         if (!IsPostBack)
@@ -23,80 +24,18 @@ public partial class PVTAdmissionApproveStatus : System.Web.UI.Page
             if (Session["admin"] != null)
             {
                 DataTable dt_admin = Session["admin"] as DataTable;
-            }
-            else
-            {
-                Response.Redirect("adminlogin.aspx");
-            }
-            if (!IsPostBack)
-            {
                 admissionHelper.setAdmissionAllClassType(ddl_admissionclasstype);
 
                 admissionHelper.setAdmissionAllClass(ddl_admissionclass, ddl_admissionclasstype.SelectedValue);
                 ddl_admissionclass.Items.Insert(0, new ListItem("Select", "0"));
-                for (int i = 1; i <= 8; i++)
-                {
-                    ddl_part.Items.Add(new ListItem(i.ToString(), i.ToString()));
-                }
+                semestersubjectshelper.BindPart(ddl_part); 
             }
-
-        }
-
-    }
-
-    protected void ClearMyPage()
-    {
-
-
-    }
-
-    protected void GetDetails()
-    {
-        try
-        {
-            string str_query = @"SELECT A.ABC_ID, 
-                                    A.ADMISSION_NUMBER, 
-                                    A.STUDENT_NAME, 
-                                    A.FATHERNAME, 
-                                    A.GENDER, 
-                                    A.COMBINATION, 
-                                    A.CATEGORY, 
-                                    A.MOBILENO, 
-                                    A.PASSWORD, 
-                                    A.FEES_PAID, 
-                                    A.DOCUMENT_VERIFY_BY, 
-                                    ISNULL(S.total, 0) AS total, 
-                                    ISNULL(S.PAID_AMT, 0) AS PAID_AMT 
-                             FROM PVT_ADMISSION A 
-                             LEFT JOIN PVT_ADMISSION_SEMESTER S 
-                             ON A.REGISTRATION_ID = S.REGISTRATION_ID 
-                            AND A.SEMESTER = S.SEMESTER 
-                             WHERE ISNULL(A.VERIFY, 0) = 1 
-                             ORDER BY A.ABC_ID";
-
-            DataTable dt = new DataTable();
-
-            using (SqlConnection conn = new SqlConnection(Connection.My_Connection()))
+            else
             {
-                using (SqlCommand cmd = new SqlCommand(str_query, conn))
-                {
-                    cmd.CommandType = CommandType.Text;
-                    using (SqlDataAdapter da = new SqlDataAdapter(cmd))
-                    {
-                        conn.Open();
-                        da.Fill(dt);
-                    }
-                }
-            }
-
-            grid_product.DataSource = dt;
-            grid_product.DataBind();
-        }
-        catch (Exception ex)
-        {
-            ScriptManager.RegisterClientScriptBlock(this, this.GetType(), "", "alert('Error: " + ex.Message.Replace("'", "\\'") + "')", true);
-        }
-    }
+                Response.Redirect("adminlogin.aspx");
+            } 
+        } 
+    } 
 
     protected void grid_product_RowCommand(object sender, GridViewCommandEventArgs e)
     {
@@ -178,8 +117,7 @@ public partial class PVTAdmissionApproveStatus : System.Web.UI.Page
             ScriptManager.RegisterClientScriptBlock(this, GetType(), "", "alert('Edit ABC_ID: " + abcId + "')", true);
         }
     }
-
-
+     
     protected void btn_search_Click(object sender, EventArgs e)
     {
         
@@ -264,62 +202,33 @@ public partial class PVTAdmissionApproveStatus : System.Web.UI.Page
                 true);
         }
     }
+    
     protected void ddlVerifyStatus_SelectedIndexChanged(object sender, EventArgs e)
     {
         btn_search_Click(sender, e);
     }
-
-    protected void imgbtn_edit_Click(object sender, ImageClickEventArgs e)
-    {
-
-    }
-
-    protected void lnk_Compulsory_Click(object sender, EventArgs e)
-    {
-    }
-     
+  
     protected void ddl_admissionclasstype_SelectedIndexChanged(object sender, EventArgs e)
     {
         admissionHelper.setAdmissionAllClass(ddl_admissionclass, ddl_admissionclasstype.SelectedValue);
     }
+   
     protected void ddl_part_SelectedIndexChanged(object sender, EventArgs e)
     {
 
     }
+  
     protected void ddl_admissionclass_SelectedIndexChanged(object sender, EventArgs e)
     {
         admissionHelper.setCombinationSubject(ddl_combination, ddl_admissionclass.SelectedValue);
         ddl_combination.Items.Insert(0, new ListItem("Select", "0"));
     }
+    
     protected void ddlFeesStatus_SelectedIndexChanged(object sender, EventArgs e)
     {
         btn_search_Click(sender, e);
     }
-
-    private DataTable GetStudentData()
-    {
-        DataTable dt = new DataTable();
-
-        using (SqlConnection con = new SqlConnection(Connection.My_Connection()))
-        {
-            using (SqlCommand cmd = new SqlCommand("SP_PVT_ADMISSION_STUDENT_EXPORT_FEES_PAID_OR_NOT", con))
-            {
-                cmd.CommandType = CommandType.StoredProcedure;
-
-                cmd.Parameters.AddWithValue("@REGISTRATION_TYPE", ddl_admissionclasstype.SelectedValue == "0" ? (object)DBNull.Value : ddl_admissionclasstype.SelectedValue);
-                cmd.Parameters.AddWithValue("@COURSE_ID", ddl_admissionclass.SelectedValue == "0" ? (object)DBNull.Value : Convert.ToInt32(ddl_admissionclass.SelectedValue));
-                cmd.Parameters.AddWithValue("@SEMESTER", ddl_part.SelectedValue == "0" ? (object)DBNull.Value : Convert.ToInt32(ddl_part.SelectedValue));
-                cmd.Parameters.AddWithValue("@COMBINATION", ddl_combination.SelectedValue == "0" ? (object)DBNull.Value : ddl_combination.SelectedValue);
-                cmd.Parameters.AddWithValue("@FEES_STATUS", ddlFeesStatus.SelectedValue);
-
-                SqlDataAdapter da = new SqlDataAdapter(cmd);
-                da.Fill(dt);
-            }
-        }
-
-        return dt;
-    }
-
+     
     protected void grid_product_RowDataBound(object sender, GridViewRowEventArgs e)
     {
         if (e.Row.RowType == DataControlRowType.DataRow)
@@ -335,76 +244,7 @@ public partial class PVTAdmissionApproveStatus : System.Web.UI.Page
                 }
             }
         }
-    }
-
-    
-
-    protected void btnExportExcel_Click(object sender, EventArgs e)
-    {
-        DataTable dt = GetStudentData();
-
-        if (dt == null || dt.Rows.Count == 0)
-        {
-            ScriptManager.RegisterStartupScript(
-                this, GetType(), "msg",
-                "alert('No Data Found');", true);
-            return;
-        }
-
-        string classType = string.IsNullOrWhiteSpace(ddl_admissionclasstype.SelectedValue) || ddl_admissionclasstype.SelectedValue == "0"
-            ? "ALL"
-            : ddl_admissionclasstype.SelectedValue.Trim();
-
-        string semesterPart = string.IsNullOrWhiteSpace(ddl_part.SelectedValue) || ddl_part.SelectedValue == "0"
-            ? "AllSem"
-            : "Sem" + ddl_part.SelectedValue.Trim();
-
-        string feesPart = string.IsNullOrWhiteSpace(ddlFeesStatus.SelectedValue)
-            ? "ALL"
-            : ddlFeesStatus.SelectedValue.Trim();
-
-        string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmm");
-        string fileName = string.Format("Admission_{0}_{1}_Fees-{2}_{3}.xls", classType, semesterPart, feesPart, timestamp);
-
-        GridView gv = new GridView();
-        gv.AutoGenerateColumns = true;
-        gv.DataSource = dt;
-        gv.RowDataBound += gv_RowDataBound;
-        gv.DataBind();
-
-        string gridHtml = "";
-        using (StringWriter sw = new StringWriter())
-        {
-            using (HtmlTextWriter hw = new HtmlTextWriter(sw))
-            {
-                gv.RenderControl(hw);
-                gridHtml = sw.ToString();
-            }
-        }
-
-        string htmlDoc = "<html><head><meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\" /></head><body>"
-            + gridHtml
-            + "</body></html>";
-
-        byte[] preamble = System.Text.Encoding.UTF8.GetPreamble();
-        byte[] bodyBytes = System.Text.Encoding.UTF8.GetBytes(htmlDoc);
-
-        Response.Clear();
-        Response.ClearHeaders();
-        Response.ClearContent();
-        Response.Buffer = true;
-        Response.AddHeader("content-disposition", "attachment;filename=" + fileName);
-        Response.ContentType = "application/vnd.ms-excel";
-        Response.ContentEncoding = System.Text.Encoding.UTF8;
-        Response.HeaderEncoding = System.Text.Encoding.UTF8;
-        Response.Charset = "utf-8";
-
-        Response.BinaryWrite(preamble);
-        Response.BinaryWrite(bodyBytes);
-        Response.Flush();
-        Response.SuppressContent = true;
-        HttpContext.Current.ApplicationInstance.CompleteRequest();
-    }
+    } 
 
     protected void gv_RowDataBound(object sender, GridViewRowEventArgs e)
     {
@@ -421,12 +261,54 @@ public partial class PVTAdmissionApproveStatus : System.Web.UI.Page
             }
         }
     }
-
-
      
+    private DataTable GetStudentData()
+    {
+        DataTable dt = new DataTable();
 
+        string sp = "SP_PVT_ADMISSION_STUDENT_EXPORT_FEES_PAID_OR_NOT";
 
-    // Required for GridView Excel export
+        using (SqlConnection con = new SqlConnection(Connection.My_Connection()))
+        using (SqlCommand cmd = new SqlCommand(sp, con))
+        {
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            cmd.Parameters.AddWithValue("@REGISTRATION_TYPE", ddl_admissionclasstype.SelectedValue);
+            cmd.Parameters.AddWithValue("@COURSE_ID", ddl_admissionclass.SelectedValue == "0" ? (object)DBNull.Value : ddl_admissionclass.SelectedValue);
+            cmd.Parameters.AddWithValue("@SEMESTER", ddl_part.SelectedValue == "0" ? (object)DBNull.Value : ddl_part.SelectedValue);
+            cmd.Parameters.AddWithValue("@FEES_STATUS", string.IsNullOrEmpty(ddlFeesStatus.SelectedValue) ? "ALL" : ddlFeesStatus.SelectedValue);
+
+            if (ddl_admissionclasstype.SelectedValue == "UG")
+                cmd.Parameters.AddWithValue("@COMBINATION", string.IsNullOrEmpty(ddl_combination.SelectedValue) ? (object)DBNull.Value : ddl_combination.SelectedValue);
+
+            SqlDataAdapter da = new SqlDataAdapter(cmd);
+            da.Fill(dt);
+        }
+        return dt;
+    }
+
+    protected void btnExportExcel_Click(object sender, EventArgs e)
+    {
+        DataTable dt = GetStudentData();
+
+        if (dt == null || dt.Rows.Count == 0)
+        {
+            ScriptManager.RegisterStartupScript(this, GetType(), "msg", "alert('No Data Found');", true);
+            return;
+        }
+
+        string classType = string.IsNullOrWhiteSpace(ddl_admissionclasstype.SelectedValue) || ddl_admissionclasstype.SelectedValue == "" ? "ALL" : ddl_admissionclasstype.SelectedValue.Trim();
+
+        string semesterPart = string.IsNullOrWhiteSpace(ddl_part.SelectedValue) || ddl_part.SelectedValue == "" ? "AllSem" : "Sem" + ddl_part.SelectedValue.Trim();
+
+        string feesPart = string.IsNullOrWhiteSpace(ddlFeesStatus.SelectedValue) ? "ALL" : ddlFeesStatus.SelectedValue.Trim();
+
+        string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmm");
+        string fileName = string.Format("Admission_Fees_Pay_{0}_{1}_Fees-{2}_{3}.xlsx", classType, semesterPart, feesPart, timestamp);
+
+        ExcelExportHelper.ExportDataTableToXlsx(Response, dt, "Admission Details", fileName);
+    }
+
     public override void VerifyRenderingInServerForm(Control control)
     {
     } 

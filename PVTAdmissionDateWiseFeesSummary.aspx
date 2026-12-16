@@ -6,7 +6,7 @@
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
   <%--  <asp:UpdatePanel ID="upAdmission" runat="server" UpdateMode="Conditional">
-        <ContentTemplat--%>e>
+        <ContentTemplate>--%>
 
             <div class="page-header d-print-none mb-4">
                 <div class="container-xl">

@@ -23,31 +23,31 @@
             <div class="row">
                 <div class="mb-3 col-sm-2">
                     <label class="form-label">Course Type<span class="text-danger">*</span></label>
-                    <asp:DropDownList ID="ddl_admissionclasstype" runat="server" class="form-select" AutoPostBack="True" OnSelectedIndexChanged="ddl_admissionclasstype_SelectedIndexChanged"></asp:DropDownList>
+                    <asp:DropDownList ID="ddl_admissionclasstype" runat="server" class="form-select form-select-sm" AutoPostBack="True" OnSelectedIndexChanged="ddl_admissionclasstype_SelectedIndexChanged"></asp:DropDownList>
                 </div>
 
                 <div class="mb-3 col-sm-2">
                     <label class="form-label">
                         Select Course<span class="text-danger"> *
                             <asp:Label runat="server" ID="lblRegistrationType"></asp:Label></span></label>
-                    <asp:DropDownList ID="ddl_admissionclass" runat="server" CssClass="form-select" AutoPostBack="True" OnSelectedIndexChanged="ddl_admissionclass_SelectedIndexChanged"></asp:DropDownList>
+                    <asp:DropDownList ID="ddl_admissionclass" runat="server" CssClass="form-select form-select-sm" AutoPostBack="True" OnSelectedIndexChanged="ddl_admissionclass_SelectedIndexChanged"></asp:DropDownList>
                     <span class="form-bar"></span>
                 </div>
 
 
                 <div class="mb-3 col-sm-2">
                     <label for="Mapped _Subject" class="form-label">Select Combination <span class="text-danger"></span></label>
-                    <asp:DropDownList ID="ddl_combination" runat="server" CssClass="form-select" AutoPostBack="True"></asp:DropDownList>
+                    <asp:DropDownList ID="ddl_combination" runat="server" CssClass="form-select form-select-sm" AutoPostBack="True"></asp:DropDownList>
                     <span class="form-bar"></span>
                 </div>
 
                 <div class="mb-3 col-sm-1">
                     <label for="Type" class="form-label">Semester<span class="text-danger">*</span></label>
-                    <asp:DropDownList ID="ddl_part" runat="server" class="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddl_part_SelectedIndexChanged"></asp:DropDownList>
+                    <asp:DropDownList ID="ddl_part" runat="server" class="form-select form-select-sm"></asp:DropDownList>
                 </div>
                 <div class="mb-3 col-sm-2">
                     <label class="form-label">Fees Status</label>
-                    <asp:DropDownList ID="ddlFeesStatus" runat="server" CssClass="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddlFeesStatus_SelectedIndexChanged">
+                    <asp:DropDownList ID="ddlFeesStatus" runat="server" CssClass="form-select form-select-sm" AutoPostBack="true" OnSelectedIndexChanged="ddlFeesStatus_SelectedIndexChanged">
                         <asp:ListItem Text="Paid Students" Value="YES"></asp:ListItem>
                         <asp:ListItem Text="Unpaid Students" Value="NO"></asp:ListItem>
                         <asp:ListItem Text="All Students" Value="ALL" Selected="True"></asp:ListItem>
@@ -110,7 +110,7 @@
                                     <asp:BoundField DataField="CATEGORY" HeaderText="Category" />
                                     <asp:BoundField DataField="MOBILENO" HeaderText="Contact NO." />
 
-                                    <asp:TemplateField HeaderText="Password">
+                                    <asp:TemplateField HeaderText="Password" Visible="false">
                                         <ItemTemplate>
                                             <%# Eval("PASSWORD") %>
                                         </ItemTemplate>
@@ -151,7 +151,7 @@
                                         <ItemTemplate>
                                             <asp:TextBox ID="txtFeesDifference" runat="server"
                                                 Text='<%# Eval("FEES_DIFFERENCE_AMOUNT") %>'
-                                                CssClass="form-control">
+                                                CssClass="form-control form-control-sm">
                                             </asp:TextBox>
                                         </ItemTemplate>
                                     </asp:TemplateField>
@@ -160,7 +160,7 @@
                                         <ItemTemplate>
                                             <asp:TextBox ID="txtSettlementDate" runat="server"
                                                 Text='<%# Eval("SETTLEMENT_DATE", "{0:yyyy-MM-dd}") %>'
-                                                CssClass="form-control"
+                                                CssClass="form-control form-control-sm"
                                                 TextMode="Date">
                                             </asp:TextBox>
                                         </ItemTemplate>
@@ -169,7 +169,7 @@
                                     <asp:TemplateField HeaderText="Settlement Status">
                                         <ItemTemplate>
                                             <asp:DropDownList ID="ddlSettlementStatus" runat="server"
-                                                CssClass="form-select"
+                                                CssClass="form-select form-select-sm"
                                                 SelectedValue='<%# string.IsNullOrEmpty(Convert.ToString(Eval("SETTLEMENT_STATUS"))) ? "" : Eval("SETTLEMENT_STATUS").ToString() %>'>
                                                 <asp:ListItem Text="Select" Value=""></asp:ListItem>
                                                 <asp:ListItem Text="Pending" Value="PENDING"></asp:ListItem>
@@ -181,7 +181,7 @@
                                     <asp:TemplateField HeaderText="Settlement Mode">
                                         <ItemTemplate>
                                             <asp:DropDownList ID="ddlSettlementMode" runat="server"
-                                                CssClass="form-select"
+                                                CssClass="form-select form-select-sm"
                                                 SelectedValue='<%# string.IsNullOrEmpty(Convert.ToString(Eval("SETTLEMENT_MODE"))) ? "" : Eval("SETTLEMENT_MODE").ToString() %>'>
                                                 <asp:ListItem Text="Select" Value=""></asp:ListItem>
                                                 <asp:ListItem Text="Online" Value="Online"></asp:ListItem>
@@ -192,7 +192,7 @@
 
                                     <asp:TemplateField HeaderText="Action">
                                         <ItemTemplate>
-                                            <asp:LinkButton ID="btnUpdateRow" runat="server"
+                                            <asp:LinkButton ID="btnUpdateRow" runat="server"                                             
                                                 CommandName="UpdateRow"
                                                 CommandArgument='<%# Container.DataItemIndex %>'
                                                 CssClass="btn btn-sm btn-primary"> Update </asp:LinkButton>
@@ -241,7 +241,7 @@
                                     <asp:BoundField DataField="CATEGORY" HeaderText="Category" />
                                     <asp:BoundField DataField="MOBILENO" HeaderText="Contact NO." />
 
-                                    <asp:TemplateField HeaderText="Password">
+                                    <asp:TemplateField HeaderText="Password" Visible="false">
                                         <ItemTemplate>
                                             <%# Eval("PASSWORD") %>
                                         </ItemTemplate>

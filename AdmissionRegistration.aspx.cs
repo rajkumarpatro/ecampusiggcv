@@ -28,7 +28,7 @@ public partial class AdmissionRegistration : System.Web.UI.Page
             admissionHelper.setGender(ddl_gender);
 
             // Filtered Enabled Class Types Load Karein
-            admissionHelper.setAdmissionClassTypeEnable(ddl_admissionclasstype); 
+            
             uiHelper.setBloodGroup(ddl_bloodgroup);
             uiHelper.setMaritalStatus(ddl_marital);
             uiHelper.setYesNo(ddl_ph);
@@ -42,46 +42,25 @@ public partial class AdmissionRegistration : System.Web.UI.Page
             // 2. QueryString Handle Karein (Regular / Private Registration)
             if (Request.QueryString["type"] != null)
             {
-                string rawQuery = Request.QueryString["type"].ToString();
-                string studentType = uiHelper.DecryptData(rawQuery);
+                string studentType = uiHelper.DecryptData(Server.UrlDecode(Request.QueryString["type"]));
+                string targetType = "";
 
-                if (string.IsNullOrEmpty(studentType))
+                if (studentType.Equals("regular", StringComparison.OrdinalIgnoreCase))
+                    targetType = "Regular";
+                else if (studentType.Equals("private", StringComparison.OrdinalIgnoreCase) || studentType.Equals("pvt", StringComparison.OrdinalIgnoreCase))
+                    targetType = "Private";
+
+                if (targetType != "")
                 {
-                    studentType = uiHelper.DecryptData(Server.UrlDecode(rawQuery));
-                }
-
-                if (!string.IsNullOrEmpty(studentType))
-                {
-                    string targetType = string.Empty;
-
-                    if (studentType.Equals("regular", StringComparison.OrdinalIgnoreCase))
-                    {
-                        targetType = "Regular";
-                    }
-                    else if (studentType.Equals("private", StringComparison.OrdinalIgnoreCase) ||
-                             studentType.Equals("pvt", StringComparison.OrdinalIgnoreCase))
-                    {
-                        targetType = "Private";
-                    }
-
-                    if (!string.IsNullOrEmpty(targetType))
-                    { 
-                        if (ddl_StudentType.Items.FindByValue(targetType) != null)
-                        {
-                            ddl_StudentType.SelectedValue = targetType;
-                        }
-                        else
-                        { 
-                            ddl_StudentType.Items.Clear();
-                            ddl_StudentType.Items.Add(new ListItem(targetType, targetType));
-                            ddl_StudentType.SelectedValue = targetType;
-                        }
-                         
-                        ddl_StudentType.Enabled = false;
-                    }
+                    ddl_StudentType.Items.Clear();
+                    ddl_StudentType.Items.Add(new ListItem(targetType, targetType));
+                    ddl_StudentType.SelectedValue = targetType;
+                    ddl_StudentType.Enabled = false;
                 }
             }
-             
+
+            admissionHelper.setAdmissionClassTypeEnable(ddl_admissionclasstype, ddl_StudentType.SelectedValue);
+
             if (Request.QueryString["rid"] != null)
             {
                 lbl_id.Text = uiHelper.Decrypt(Request.QueryString["rid"]);
@@ -642,7 +621,7 @@ public partial class AdmissionRegistration : System.Web.UI.Page
 
     protected void ddl_admissionclasstype_SelectedIndexChanged(object sender, EventArgs e)
     { 
-        if (ddl_admissionclasstype.SelectedValue != "0")
+        if (ddl_admissionclasstype.SelectedValue != "")
         {
             admissionHelper.setAdmissionClassAdminEnable(ddl_admissionclass, ddl_admissionclasstype.SelectedValue, ddl_StudentType.SelectedValue);
             combination.Visible = true;
@@ -650,13 +629,13 @@ public partial class AdmissionRegistration : System.Web.UI.Page
         else
         {
             ddl_admissionclass.Items.Clear();
-            ddl_admissionclass.Items.Add(new ListItem("-- Select Course --", "0"));
+            ddl_admissionclass.Items.Add(new ListItem("-- Select Course --", ""));
         }
          
         if (ddl_admissionclasstype.SelectedValue == "PG")
         {
             ddl_combination.Items.Clear();
-            ddl_combination.Items.Add(new ListItem("-- Select Combination --", "0"));
+            ddl_combination.Items.Add(new ListItem("-- Select Combination --", ""));
             combination.Visible = false;
         }
          
@@ -665,7 +644,7 @@ public partial class AdmissionRegistration : System.Web.UI.Page
 
     protected void ddl_admissionclass_SelectedIndexChanged(object sender, EventArgs e)
     {
-        if (ddl_admissionclass.SelectedValue != "0")
+        if (ddl_admissionclass.SelectedValue != "")
         { 
             admissionHelper.setCombinationEnabledSubject(ddl_combination, ddl_admissionclass.SelectedValue);
             
@@ -696,7 +675,7 @@ public partial class AdmissionRegistration : System.Web.UI.Page
     // Helper method Semester data load karne ke liye
     private void BindSemesterData()
     {
-        if (ddl_admissionclass.SelectedValue != "0" && !string.IsNullOrEmpty(ddl_StudentType.SelectedValue))
+        if (ddl_admissionclass.SelectedValue != "" && !string.IsNullOrEmpty(ddl_StudentType.SelectedValue))
         {
             if (ddl_StudentType.SelectedValue == "Regular")
             {

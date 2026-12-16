@@ -27,45 +27,42 @@
 
                         <div class="mb-3 col-2">
                             <label class="form-label">Course Type<span class="text-danger">*</span></label>
-                            <asp:DropDownList ID="ddl_admissionclasstype" runat="server" CssClass="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddl_admissionclasstype_SelectedIndexChanged">
+                            <asp:DropDownList ID="ddl_admissionclasstype" runat="server" CssClass="form-select form-select-sm" AutoPostBack="true" OnSelectedIndexChanged="ddl_admissionclasstype_SelectedIndexChanged">
                             </asp:DropDownList>
                         </div>
 
                         <div class="mb-3 col-2">
                             <label class="form-label">Select Course<span class="text-danger">*</span></label>
-                            <asp:DropDownList ID="ddl_admissionclass" runat="server" CssClass="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddl_admissionclass_SelectedIndexChanged">
+                            <asp:DropDownList ID="ddl_admissionclass" runat="server" CssClass="form-select form-select-sm" AutoPostBack="true" OnSelectedIndexChanged="ddl_admissionclass_SelectedIndexChanged">
                             </asp:DropDownList>
                         </div>
 
                         <div class="mb-3 col-2">
                             <label class="form-label">Semester<span class="text-danger">*</span></label>
-                            <asp:DropDownList ID="ddl_part" runat="server" CssClass="form-select"></asp:DropDownList>
+                            <asp:DropDownList ID="ddl_part" runat="server" CssClass="form-select form-select-sm"></asp:DropDownList>
                         </div>
 
                         <div class="mb-3 col-2">
                             <label class="form-label">Select Combination</label>
-                            <asp:DropDownList ID="ddl_combination" runat="server" CssClass="form-select"></asp:DropDownList>
+                            <asp:DropDownList ID="ddl_combination" runat="server" CssClass="form-select form-select-sm"></asp:DropDownList>
                         </div>
-
                         <div class="mb-3 col-2">
                             <label class="form-label">ABC ID </label>
-                            <asp:TextBox ID="txt_ABCIDSearch" runat="server" CssClass="form-control" placeholder="Enter ABC ID"></asp:TextBox>
+                            <asp:TextBox ID="txt_ABCIDSearch" runat="server" CssClass="form-control form-control-sm" placeholder="Enter ABC ID"></asp:TextBox>
                         </div>
 
-                        <div class="mb-3 col-2">
+                        <div class="mb-3 col-1">
                             <label class="form-label">Status</label>
-                            <asp:DropDownList ID="ddlVerifyStatus" runat="server" CssClass="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddlVerifyStatus_SelectedIndexChanged">
+                            <asp:DropDownList ID="ddlVerifyStatus" runat="server" CssClass="form-select form-select-sm" AutoPostBack="true" OnSelectedIndexChanged="ddlVerifyStatus_SelectedIndexChanged">
                                 <asp:ListItem Text="All" Value="-1" Selected="True"></asp:ListItem>
                                 <asp:ListItem Text="Verified" Value="1"></asp:ListItem>
                                 <asp:ListItem Text="Pending" Value="0"></asp:ListItem>
                             </asp:DropDownList>
                         </div>
-                    </div>
-                    <div class="row justify-content-end">
-                        <div class="mb-3 col-1">
+                        <div class="mb-3 col-1 my-4">
                             <asp:Button ID="btn_search" runat="server" Text="Search" CssClass="btn btn-sm btn-success" OnClick="btn_search_Click" />
                         </div>
-                    </div>
+                    </div> 
                 </div>
                 <div class="card-body p-1">
                     <div class="row">

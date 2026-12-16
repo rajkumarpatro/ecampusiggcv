@@ -120,29 +120,34 @@ public partial class AdmissionDateWiseFeesSummary : System.Web.UI.Page
         }
     }
 
-    public override void VerifyRenderingInServerForm(Control control)
-    {
-        //required to avoid the runtime error "  
-        //Control 'GridView1' of type 'GridView' must be placed inside a form tag with runat=server."  
-    }
-
     protected void btn_download_Click(object sender, EventArgs e)
     {
-        Response.Clear();
-        Response.Buffer = true;
-        Response.ClearContent();
-        Response.ClearHeaders();
-        Response.Charset = "";
-        string FileName = "DateWiseFeesSummary-" + DateTime.Now.ToString("dd-MM-yyyy") + ".xls";
-        StringWriter strwritter = new StringWriter();
-        HtmlTextWriter htmltextwrtter = new HtmlTextWriter(strwritter);
-        Response.Cache.SetCacheability(HttpCacheability.NoCache);
-        Response.ContentType = "application/vnd.ms-excel";
-        Response.AddHeader("Content-Disposition", "attachment;filename=" + FileName);
-        grid_product.GridLines = GridLines.Both;
-        grid_product.HeaderStyle.Font.Bold = true;
-        grid_product.RenderControl(htmltextwrtter);
-        Response.Write(strwritter.ToString());
-        Response.End();
+        DataTable dt = new DataTable();
+
+        foreach (TableCell cell in grid_product.HeaderRow.Cells)
+        {
+            dt.Columns.Add(cell.Text);
+        }
+
+        foreach (GridViewRow row in grid_product.Rows)
+        {
+            DataRow dr = dt.NewRow();
+
+            for (int i = 0; i < row.Cells.Count; i++)
+            {
+                dr[i] = Server.HtmlDecode(row.Cells[i].Text);
+            }
+                 
+            dt.Rows.Add(dr);
+        }
+
+        string fileName = "DateWiseFeesSummary-" + DateTime.Now.ToString("dd-MM-yyyy") + ".xlsx";
+
+        ExcelExportHelper.ExportDataTableToXlsx(Response, dt, "Fees Summary", fileName);
     }
+
+    public override void VerifyRenderingInServerForm(Control control)
+    { 
+    }
+     
 }

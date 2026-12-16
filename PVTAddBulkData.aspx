@@ -25,47 +25,44 @@
 
                         <div class="mb-3 col-sm-2">
                             <label for="Type" class="form-label">Course Type<span class="text-danger">*</span></label>
-                            <asp:DropDownList ID="ddl_admissionclasstype" runat="server" class="form-select" AutoPostBack="True" OnSelectedIndexChanged="ddl_admissionclasstype_SelectedIndexChanged"></asp:DropDownList>
+                            <asp:DropDownList ID="ddl_admissionclasstype" runat="server" class="form-select form-select-sm" AutoPostBack="True" OnSelectedIndexChanged="ddl_admissionclasstype_SelectedIndexChanged"></asp:DropDownList>
                         </div>
 
                         <div class="mb-3  col-sm-2">
-                            <label class="form-label">
-                                Select Course<span class="text-danger"> *
+                            <label class="form-label">Select Course<span class="text-danger"> *
                             <asp:Label runat="server" ID="lblRegistrationType"></asp:Label></span></label>
-                            <asp:DropDownList ID="ddl_admissionclass" runat="server" CssClass="form-select" AutoPostBack="True" OnSelectedIndexChanged="ddl_admissionclass_SelectedIndexChanged"></asp:DropDownList>
+                            <asp:DropDownList ID="ddl_admissionclass" runat="server" CssClass="form-select form-select-sm" AutoPostBack="True" OnSelectedIndexChanged="ddl_admissionclass_SelectedIndexChanged"></asp:DropDownList>
                             <span class="form-bar"></span>
                         </div>
 
-                        <div class="mb-3 col-sm-2">
+                        <div class="mb-3 col-sm-1">
                             <label for="Type" class="form-label">Semester<span class="text-danger">*</span></label>
-                            <asp:DropDownList ID="ddl_part" runat="server" class="form-select"></asp:DropDownList>
+                            <asp:DropDownList ID="ddl_part" runat="server" class="form-select form-select-sm"></asp:DropDownList>
                         </div>
 
                         <div class="mb-3 col-sm-2">
                             <label for="Mapped _Subject" class="form-label">Select Combination <span class="text-danger"></span></label>
-                            <asp:DropDownList ID="ddl_combination" runat="server" CssClass="form-select"></asp:DropDownList>
+                            <asp:DropDownList ID="ddl_combination" runat="server" CssClass="form-select form-select-sm"></asp:DropDownList>
                             <span class="form-bar"></span>
                         </div>
                         <div class="mb-3 col-sm-2">
                             <label class="form-label">Enter ABC ID TO FIND </label>
-                            <asp:TextBox ID="txt_ABCIDSearch" runat="server" CssClass="form-control" placeholder="Enter ABC ID"> </asp:TextBox>
+                            <asp:TextBox ID="txt_ABCIDSearch" runat="server" CssClass="form-control form-control-sm" placeholder="Enter ABC ID"> </asp:TextBox>
                         </div>
 
                         <div class="mb-3 col-sm-2">
                             <label class="form-label">Verification Status</label>
-                            <asp:DropDownList ID="ddlVerifyStatus" runat="server" CssClass="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddlVerifyStatus_SelectedIndexChanged">
+                            <asp:DropDownList ID="ddlVerifyStatus" runat="server" CssClass="form-select form-select-sm" AutoPostBack="true" OnSelectedIndexChanged="ddlVerifyStatus_SelectedIndexChanged">
                                 <asp:ListItem Text="All" Value="-1" Selected="True"></asp:ListItem>
                                 <asp:ListItem Text="Merit" Value="1"></asp:ListItem>
                                 <asp:ListItem Text="Demerit" Value="0"></asp:ListItem>
                             </asp:DropDownList>
                         </div>
 
-                    </div>
-                    <div class="row justify-content-end">
-                        <div class="mb-3  col-sm-1">
+                         <div class="col-sm-auto ms-auto text-end my-4">
                             <asp:Button ID="btn_search" runat="server" Text="Search" CssClass="btn btn-sm btn-success" OnClick="btn_search_Click" ValidationGroup="g1" />
                         </div>
-                    </div>
+                    </div> 
                     <div id="pnlUpdate" runat="server" visible="false" class="form-material row my-2 bg-yellow">
                         <div class="row">
                             <div class="mb-3 col-sm-12">
@@ -80,35 +77,35 @@
                         <div class="row">
                             <div class="mb-3 col-sm-2">
                                 <label class="form-label">ABC ID</label>
-                                <asp:TextBox ID="txt_ABCID" runat="server" CssClass="form-control" placeholder="Enter ABC ID"></asp:TextBox>
+                                <asp:TextBox ID="txt_ABCID" runat="server" CssClass="form-control form-control-sm" placeholder="Enter ABC ID"></asp:TextBox>
                             </div>
 
                             <div class="mb-3 col-sm-2">
                                 <label class="form-label">Student Name</label>
-                                <asp:TextBox ID="txt_StudentName" runat="server" CssClass="form-control" placeholder="Enter Student Name "></asp:TextBox>
+                                <asp:TextBox ID="txt_StudentName" runat="server" CssClass="form-control form-control-sm" placeholder="Enter Student Name "></asp:TextBox>
                             </div>
 
                             <div class="mb-3 col-sm-2">
                                 <label class="form-label">Father's Name</label>
-                                <asp:TextBox ID="txt_FatherName" runat="server" CssClass="form-control" placeholder="Enter Father's Name"></asp:TextBox>
+                                <asp:TextBox ID="txt_FatherName" runat="server" CssClass="form-control form-control-sm" placeholder="Enter Father's Name"></asp:TextBox>
                             </div>
                             <div class="col-sm-2">
                                 <label class="form-label">लिंग (Gender)<span class="text-danger">*</span></label>
-                                <asp:DropDownList ID="ddl_gender" runat="server" class="form-select" placeholder="(DD-MM-YYYY)"></asp:DropDownList>
+                                <asp:DropDownList ID="ddl_gender" runat="server" class="form-select form-select-sm" placeholder="(DD-MM-YYYY)"></asp:DropDownList>
                             </div>
                             <div class="mb-3 col-sm-1">
                                 <label class="form-label">Category</label>
-                                <asp:TextBox ID="txt_Category" runat="server" CssClass="form-control" placeholder="Enter Category"></asp:TextBox>
+                                <asp:TextBox ID="txt_Category" runat="server" CssClass="form-control form-control-sm" placeholder="Enter Category"></asp:TextBox>
                             </div>
 
                             <div class="mb-3 col-sm-2">
                                 <label class="form-label">Mobile</label>
-                                <asp:TextBox ID="txt_Mobile" runat="server" CssClass="form-control" placeholder="Enter Mobile"></asp:TextBox>
+                                <asp:TextBox ID="txt_Mobile" runat="server" CssClass="form-control form-control-sm" placeholder="Enter Mobile"></asp:TextBox>
                             </div>
 
                             <div class="mb-3 col-sm-2">
                                 <label class="form-label">Password</label>
-                                <asp:TextBox ID="txt_Password" runat="server" CssClass="form-control" placeholder="Enter Password"></asp:TextBox>
+                                <asp:TextBox ID="txt_Password" runat="server" CssClass="form-control form-control-sm" placeholder="Enter Password"></asp:TextBox>
                             </div>
 
                             <div class="mb-3 col-sm-1">
@@ -118,12 +115,12 @@
                     </div>
 
 
-                    <div class="row">
+                    <div class="row mb-3">
                         <label class="col-sm-4">Select Excel Sheet</label>
                         <div class="row">
 
                             <div class="col-sm-4">
-                                <asp:FileUpload ID="fileuploadExcel" runat="server" class="form-control" />
+                                <asp:FileUpload ID="fileuploadExcel" runat="server" class="form-control form-control-sm" />
                             </div>
 
                             <div class="col-sm-3">
@@ -142,18 +139,16 @@
 
                     <div class="row">
                         <div class="col-sm-12">
-                            <div class="col-sm-12">
-                                <label for="txtplace" style="color: red;">Upload Excel Sheet Format Should Be Like This</label>
-                                <div class="form-group">
-                                    <div class="form-line">
-                                        <div class="table-responsive">
-                                            <img src="images/AdmissionExcelSheet.jpeg" class="img-responsive" alt="Data Upload Format" />
-                                        </div>
+                            <label for="txtplace" style="color: red;">Upload Excel Sheet Format Should Be Like This</label>
+                            <div class="form-group">
+                                <div class="form-line">
+                                    <div class="table-responsive">
+                                        <img src="images/AdmissionExcelSheet.jpeg" class="img-responsive-1x1 rounded-3 border" alt="Data Upload Format" />
                                     </div>
                                 </div>
-                                <div class="table-responsive">
-                                    <asp:GridView ID="grid_record" runat="server" class="table table-bordered table-vcenter text-nowrap align-middle"></asp:GridView>
-                                </div>
+                            </div>
+                            <div class="body table-responsive">
+                                <asp:GridView ID="grid_record" runat="server" class="table-hover table-bordered table-striped gv-custom p-0"></asp:GridView>
                             </div>
                         </div>
                     </div>
@@ -161,8 +156,8 @@
 
                 <div class="card-body p-0">
                     <div class="row">
-                        <div class="col-md-12 mb-2">
-                            <h5 class="card-title m-0">STUDENTS LIST</h5>
+                        <div class="col-md-12 mb-2 mx-2">
+                            <div class="text-secondary mt-1"><h5 class="page-title">STUDENTS LIST</h5></div> 
                         </div>
                         <div class="col-md-12">
                             <div id="advanced-table">
@@ -221,7 +216,7 @@
                                             <asp:BoundField DataField="CATEGORY" HeaderText="Category" />
                                             <asp:BoundField DataField="MOBILENO" HeaderText="Contact" />
 
-                                            <asp:TemplateField HeaderText="Password">
+                                            <asp:TemplateField HeaderText="Password" Visible="false">
                                                 <ItemTemplate>
                                                     <code><%# Eval("PASSWORD") %></code>
                                                 </ItemTemplate>
@@ -232,7 +227,7 @@
                                             <asp:TemplateField HeaderText="Action">
                                                 <ItemStyle CssClass="text-center" Width="80px" />
                                                 <ItemTemplate>
-                                                    <asp:LinkButton ID="lnkEdit" runat="server" Text="Edit" CssClass="btn btn-sm btn-primary btn-sm px-3" CommandName="EditRow" CommandArgument='<%# Eval("ABC_ID") %>' />
+                                                    <asp:LinkButton ID="lnkEdit" runat="server" Text="Edit" CssClass="btn btn-primary btn-sm px-3" CommandName="EditRow" CommandArgument='<%# Eval("ABC_ID") %>' />
                                                 </ItemTemplate>
                                             </asp:TemplateField>
                                         </Columns>

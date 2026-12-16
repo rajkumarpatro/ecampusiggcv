@@ -42,7 +42,7 @@
                             <label class="form-label">
                                 Select Course<span class="text-danger">*</span>
                             </label>
-                            <asp:DropDownList ID="ddl_admissionclass" runat="server" CssClass="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddl_admissionclass_SelectedIndexChanged">
+                            <asp:DropDownList ID="ddl_admissionclass" runat="server" CssClass="form-select form-select-sm" AutoPostBack="true" OnSelectedIndexChanged="ddl_admissionclass_SelectedIndexChanged">
                             </asp:DropDownList>
 
                         </div>
@@ -53,30 +53,28 @@
                             </label>
                             <asp:DropDownList ID="ddl_part"
                                 runat="server"
-                                CssClass="form-select">
+                                CssClass="form-select form-select-sm">
                             </asp:DropDownList>
 
                         </div>
 
                         <div class="mb-3 col-sm-2">
-                            <label class="form-label">
-                                Select Combination
-                            </label>
-                            <asp:DropDownList ID="ddl_combination" runat="server" CssClass="form-select">
+                            <label class="form-label"> Select Combination </label>
+                            <asp:DropDownList ID="ddl_combination" runat="server" CssClass="form-select form-select-sm">
                             </asp:DropDownList>
                         </div>
 
                         <div class="mb-3 col-sm-2">
                             <label class="form-label">ABC ID </label>
 
-                            <asp:TextBox ID="txt_ABCIDSearch" runat="server" CssClass="form-control" placeholder="Enter ABC ID">
+                            <asp:TextBox ID="txt_ABCIDSearch" runat="server" CssClass="form-control form-control-sm" placeholder="Enter ABC ID">
                             </asp:TextBox>
                         </div>
-                        <div class="mb-3 col-sm-2">
+                        <div class="mb-3 col-sm-1">
                             <label class="form-label">
                                 Status
                             </label>
-                            <asp:DropDownList ID="ddlVerifyStatus" runat="server" CssClass="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddlVerifyStatus_SelectedIndexChanged">
+                            <asp:DropDownList ID="ddlVerifyStatus" runat="server" CssClass="form-select form-select-sm" AutoPostBack="true" OnSelectedIndexChanged="ddlVerifyStatus_SelectedIndexChanged">
                                 <asp:ListItem Text="All" Value="-1" Selected="True"></asp:ListItem>
                                 <asp:ListItem Text="Verified" Value="1"></asp:ListItem>
                                 <asp:ListItem Text="Pending" Value="0"></asp:ListItem>
@@ -84,12 +82,11 @@
 
                         </div>
 
-                    </div>
-                    <div class="row justify-content-end mb-3">
-                        <div class="mb-3 col-sm-1">
+                        <div class="mb-3 col-sm-1 my-4">
                             <asp:Button ID="btn_search" runat="server" Text="Search" CssClass="btn btn-sm btn-success" OnClick="btn_search_Click" />
                         </div>
-                    </div>
+
+                    </div> 
                 </div>
 
                 <div class="card-body mb-3 p-0">
@@ -119,7 +116,7 @@
 
                                             <asp:TemplateField HeaderText="Accept">
                                                 <ItemTemplate>
-                                                    <asp:DropDownList ID="ddlAccept" runat="server" Width="40px">
+                                                    <asp:DropDownList ID="ddlAccept" runat="server"  CssClass="form-select form-select-sm" Width="40px">
                                                         <asp:ListItem Text="No" Value="No"></asp:ListItem>
                                                         <asp:ListItem Text="Yes" Value="Yes"></asp:ListItem>
                                                     </asp:DropDownList>
@@ -130,14 +127,14 @@
 
                                             <asp:TemplateField HeaderText="Reason">
                                                 <ItemTemplate>
-                                                    <asp:TextBox ID="txtReason" runat="server" Width="100px" Text='<%# Eval("DOCUMENT_REASON") %>'>
+                                                    <asp:TextBox ID="txtReason" runat="server" CssClass="form-control form-control-sm"  Width="100px" Text='<%# Eval("DOCUMENT_REASON") %>'>
                                                     </asp:TextBox>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
 
                                             <asp:TemplateField HeaderText="Fees Due Date">
                                                 <ItemTemplate>
-                                                    <asp:TextBox ID="txtFeesDueDate" Width="100px" runat="server" TextMode="Date" Text='<%# Eval("FEES_DUE_DATE") == DBNull.Value ? "" : Convert.ToDateTime(Eval("FEES_DUE_DATE")).ToString("yyyy-MM-dd") %>'>
+                                                    <asp:TextBox ID="txtFeesDueDate"  CssClass="form-control form-control-sm" Width="100px" runat="server" TextMode="Date" Text='<%# Eval("FEES_DUE_DATE") == DBNull.Value ? "" : Convert.ToDateTime(Eval("FEES_DUE_DATE")).ToString("yyyy-MM-dd") %>'>
                                                     </asp:TextBox>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
