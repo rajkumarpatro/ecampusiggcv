@@ -2,10 +2,11 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
-using System.IO;
+using System.Text.RegularExpressions;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+
 
 public partial class AdmissionDateWiseFeesSummary : System.Web.UI.Page
 {
@@ -111,12 +112,7 @@ public partial class AdmissionDateWiseFeesSummary : System.Web.UI.Page
         }
         catch (Exception ex)
         {
-            ScriptManager.RegisterClientScriptBlock(
-                this,
-                this.GetType(),
-                "errKey",
-                "alert('Error : " + ex.Message.Replace("'", "") + "')",
-                true);
+            ScriptManager.RegisterClientScriptBlock( this, this.GetType(), "errKey", "alert('Error : " + ex.Message.Replace("'", "") + "')", true);
         }
     }
 
@@ -125,9 +121,7 @@ public partial class AdmissionDateWiseFeesSummary : System.Web.UI.Page
         DataTable dt = new DataTable();
 
         foreach (TableCell cell in grid_product.HeaderRow.Cells)
-        {
-            dt.Columns.Add(cell.Text);
-        }
+            dt.Columns.Add(Server.HtmlDecode(cell.Text).Trim());
 
         foreach (GridViewRow row in grid_product.Rows)
         {
@@ -135,14 +129,41 @@ public partial class AdmissionDateWiseFeesSummary : System.Web.UI.Page
 
             for (int i = 0; i < row.Cells.Count; i++)
             {
-                dr[i] = Server.HtmlDecode(row.Cells[i].Text);
+                string cellValue = Server.HtmlDecode(row.Cells[i].Text).Trim();
+
+                if (dt.Columns[i].ColumnName.Trim().Equals("DATE", StringComparison.OrdinalIgnoreCase))
+                {
+                    HyperLink lnkDate = row.Cells[i].FindControl("lnkDate") as HyperLink;
+
+                    if (lnkDate != null)
+                    {
+                        cellValue = lnkDate.Text.Trim();
+
+                        if (string.IsNullOrEmpty(cellValue))
+                        {
+                            string url = lnkDate.NavigateUrl;
+                            Match match = Regex.Match(url, @"[?&]dt=([^&]+)", RegexOptions.IgnoreCase);
+
+                            if (match.Success)
+                                cellValue = HttpUtility.UrlDecode(match.Groups[1].Value);
+                        }
+                    }
+                    else
+                    {
+                        Match match = Regex.Match(cellValue, @"[?&]dt=([^&'""\s>]+)", RegexOptions.IgnoreCase);
+
+                        if (match.Success)
+                            cellValue = HttpUtility.UrlDecode(match.Groups[1].Value);
+                    }
+                }
+
+                dr[i] = cellValue;
             }
-                 
+
             dt.Rows.Add(dr);
         }
 
-        string fileName = "DateWiseFeesSummary-" + DateTime.Now.ToString("dd-MM-yyyy") + ".xlsx";
-
+        string fileName = "Regular_DateWiseFeesSummary-" + DateTime.Now.ToString("dd-MM-yyyy") + ".xlsx";
         ExcelExportHelper.ExportDataTableToXlsx(Response, dt, "Fees Summary", fileName);
     }
 

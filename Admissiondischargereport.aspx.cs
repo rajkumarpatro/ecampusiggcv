@@ -2,6 +2,7 @@
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 
@@ -37,35 +38,7 @@ public partial class Admissiondischargereport : System.Web.UI.Page
 
         }
     }
-
-    protected void btn_submit_Click(object sender, EventArgs e)
-    {
-        if (!Page.IsValid) return;
-         
-        string conn = Connection.My_Connection();
-
-        using (SqlConnection con = new SqlConnection(conn))
-        using (SqlCommand cmd = new SqlCommand("SP_ADMISSION_DISCHARGE_REPORT", con))
-        {
-            cmd.CommandType = CommandType.StoredProcedure;
-
-            cmd.Parameters.AddWithValue("@REGISTRATION_YEAR", Convert.ToInt32(ddl_year.SelectedValue));
-            cmd.Parameters.AddWithValue("@REGISTRATION_TYPE", ddl_admissionclasstype.SelectedValue);
-            cmd.Parameters.AddWithValue("@COURSE_ID", Convert.ToInt32(ddl_admissionclass.SelectedValue));
-            cmd.Parameters.AddWithValue("@COMBINATION", string.IsNullOrEmpty(ddl_combination.SelectedValue) ? DBNull.Value : (object)ddl_combination.SelectedValue);
-            cmd.Parameters.AddWithValue("@SEMESTER", Convert.ToInt32(ddl_semester.SelectedValue));
-
-            using (SqlDataAdapter da = new SqlDataAdapter(cmd))
-            {
-                DataTable dt = new DataTable();
-                da.Fill(dt);
-
-                gv_dischargereport.DataSource = dt;
-                gv_dischargereport.DataBind();
-            }
-        }
-    }
-
+     
     protected void ddl_admissionclasstype_SelectedIndexChanged(object sender, EventArgs e)
     {
         admissionHelper.setAdmissionAllClass(ddl_admissionclass, ddl_admissionclasstype.SelectedValue);
@@ -85,29 +58,71 @@ public partial class Admissiondischargereport : System.Web.UI.Page
         admissionHelper.setCombinationEnabledSubject(ddl_combination, ddl_admissionclass.SelectedValue);
     }
 
-    protected void btn_download_Click(object sender, EventArgs e)
-    { 
-        Response.Clear();
-        Response.Buffer = true;
-        Response.AddHeader("content-disposition", "attachment;filename=Admission_And_Withdrawal_Register.xls");
-        Response.Charset = "";
-        Response.ContentType = "application/vnd.ms-excel";
-
-        using (System.IO.StringWriter sw = new System.IO.StringWriter())
+    private DataTable GetAdmissionDischargeReport()
+    {
+        using (SqlConnection con = new SqlConnection(Connection.My_Connection()))
+        using (SqlCommand cmd = new SqlCommand("SP_ADMISSION_DISCHARGE_REPORT", con))
         {
-            using (HtmlTextWriter hw = new HtmlTextWriter(sw))
-            { 
-                gv_dischargereport.HeaderStyle.BackColor = System.Drawing.Color.LightGray;
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue("@REGISTRATION_YEAR", Convert.ToInt32(ddl_year.SelectedValue));
+            cmd.Parameters.AddWithValue("@REGISTRATION_TYPE", ddl_admissionclasstype.SelectedValue);
+            cmd.Parameters.AddWithValue("@COURSE_ID", Convert.ToInt32(ddl_admissionclass.SelectedValue));
+            cmd.Parameters.AddWithValue("@COMBINATION", string.IsNullOrEmpty(ddl_combination.SelectedValue) || ddl_combination.SelectedValue == "0" ? DBNull.Value : (object)ddl_combination.SelectedValue);
+            cmd.Parameters.AddWithValue("@SEMESTER", Convert.ToInt32(ddl_semester.SelectedValue));
 
-                gv_dischargereport.RenderControl(hw);
+            DataTable dt = new DataTable();
+            using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                da.Fill(dt);
 
-                Response.Output.Write(sw.ToString());
-                Response.Flush();
-                Response.End();
-            }
+            return dt;
         }
     }
-     
+    protected void btn_submit_Click(object sender, EventArgs e)
+    {
+        if (!Page.IsValid) return;
+
+        try
+        {
+            DataTable dt = GetAdmissionDischargeReport();
+            gv_dischargereport.DataSource = dt;
+            gv_dischargereport.DataBind();
+        }
+        catch (Exception ex)
+        {
+            ScriptManager.RegisterStartupScript(this, GetType(), "msg", "alert('" + HttpUtility.JavaScriptStringEncode(ex.Message) + "');", true);
+        }
+    }
+
+    protected void btn_download_Click(object sender, EventArgs e)
+    {
+        try
+        {
+            DataTable dt = GetAdmissionDischargeReport();
+
+            if (dt.Rows.Count == 0)
+            {
+                ScriptManager.RegisterStartupScript(this, GetType(), "msg", "alert('No Data Found');", true);
+                return;
+            }
+
+            if (dt.Columns.Count > 0 && dt.Columns[0].ColumnName != "S.No")
+            {
+                dt.Columns.Add("S.No", typeof(int)).SetOrdinal(0);
+
+                for (int i = 0; i < dt.Rows.Count; i++)
+                    dt.Rows[i]["S.No"] = i + 1;
+            }
+
+            string fileName = "Regular_Admission_And_Withdrawal_Register_" + DateTime.Now.ToString("yyyyMMdd_HHmm") + ".xlsx";
+
+            ExcelExportHelper.ExportDataTableToXlsx(Response, dt, "AdmissionWithdrawalRegister", fileName);
+        }
+        catch (Exception ex)
+        {
+            ScriptManager.RegisterStartupScript(this, GetType(), "msg", "alert('" + HttpUtility.JavaScriptStringEncode(ex.Message) + "');", true);
+        }
+    }
+
     public override void VerifyRenderingInServerForm(Control control)
     { 
     }

@@ -167,48 +167,45 @@ public partial class AdmissionDateWiseFeesDetails : System.Web.UI.Page
         }
     }
 
-    public override void VerifyRenderingInServerForm(Control control)
-    {
-        // Required for GridView Excel export
-    }
-
     protected void btn_download_Click(object sender, EventArgs e)
     {
         try
         {
-            Response.Clear();
-            Response.Buffer = true;
-            Response.ClearContent();
-            Response.ClearHeaders();
-            Response.Charset = "";
+            DataTable dt = new DataTable();
 
-            string dtQuery = Request.QueryString["dt"] != null ? Request.QueryString["dt"].ToString() : "Details";
-            string FileName = "DateWiseFeesDetails-" + dtQuery + ".xls";
-
-            using (StringWriter strwritter = new StringWriter())
+            foreach (TableCell cell in grid_product.HeaderRow.Cells)
             {
-                using (HtmlTextWriter htmltextwrtter = new HtmlTextWriter(strwritter))
-                {
-                    Response.Cache.SetCacheability(HttpCacheability.NoCache);
-                    Response.ContentType = "application/vnd.ms-excel";
-                    Response.AddHeader("Content-Disposition", "attachment;filename=" + FileName);
-
-                    grid_product.GridLines = GridLines.Both;
-                    grid_product.HeaderStyle.Font.Bold = true;
-                    grid_product.RenderControl(htmltextwrtter);
-
-                    Response.Write(strwritter.ToString());
-                    Response.Flush();
-                    Response.End();
-                }
+                dt.Columns.Add(HttpUtility.HtmlDecode(cell.Text.Trim()));
             }
+
+
+            for (int r = 0; r < grid_product.Rows.Count; r++)
+            {
+                GridViewRow row = grid_product.Rows[r];
+                DataRow dr = dt.NewRow();
+
+                for (int i = 0; i < row.Cells.Count; i++)
+                {
+                    dr[i] = (i == 0) ? (r + 1).ToString() : HttpUtility.HtmlDecode(row.Cells[i].Text.Trim());
+                }
+
+
+                dt.Rows.Add(dr);
+            }
+
+            string dtQuery = Request.QueryString["dt"] != null ? Request.QueryString["dt"] : "Details";
+            string fileName = "Regular_DateWiseFeesDetails-" + dtQuery + ".xlsx";
+
+            ExcelExportHelper.ExportDataTableToXlsx(Response, dt, "Fees Details", fileName);
         }
         catch (Exception ex)
         {
-            if (!(ex is System.Threading.ThreadAbortException))
-            {
-                ScriptManager.RegisterClientScriptBlock(this, this.GetType(), "ExportError", "alert('Error Exporting Data: " + ex.Message.Replace("'", "\\'") + "')", true);
-            }
+            ScriptManager.RegisterStartupScript(this, GetType(), "ExportError", "alert('Error Exporting Data: " + ex.Message.Replace("'", "\\'") + "');", true);
         }
     }
+
+    public override void VerifyRenderingInServerForm(Control control)
+    {
+    }
+     
 }

@@ -90,53 +90,40 @@ public partial class PVTAdmissionAllDatesFeesReport : System.Web.UI.Page
     {
         ShowAllColumns();
     }
-      
+
     protected void btn_download_Click(object sender, EventArgs e)
     {
         try
         {
-            GetData();  
+            GetData();
 
-            Response.Clear();
-            Response.Buffer = true;
-            Response.ClearContent();
-            Response.ClearHeaders();
-            Response.Charset = "";
+            DataTable dt = new DataTable();
 
-            string FileName = "AllDatesFeesSummary_" + ddl_year.SelectedItem.Text + ".xls";
+            foreach (TableCell cell in grid_product.HeaderRow.Cells)
+                dt.Columns.Add(HttpUtility.HtmlDecode(cell.Text.Trim()));
 
-            using (StringWriter strwritter = new StringWriter())
+            for (int r = 0; r < grid_product.Rows.Count; r++)
             {
-                using (HtmlTextWriter htmltextwrtter = new HtmlTextWriter(strwritter))
-                {
-                    Response.Cache.SetCacheability(HttpCacheability.NoCache);
-                    Response.ContentType = "application/vnd.ms-excel";
-                    Response.AddHeader("Content-Disposition", "attachment;filename=" + FileName);
-                     
-                    htmltextwrtter.Write("<table style='width:100%; border:0;'>");
-                    htmltextwrtter.Write("<tr><td colspan='12' align='center' style='font-size:16px; font-weight:bold;'>Private Student All Dates Fees Details</td></tr>");
-                    htmltextwrtter.Write("<tr><td colspan='12' align='right' style='font-size:11px; font-weight:bold;'>Download Date: " + DateTime.Now.ToString("dd-MM-yyyy HH:mm:ss") + "</td></tr>");
-                    htmltextwrtter.Write("<tr><td colspan='12'></td></tr>");
-                    htmltextwrtter.Write("</table>"); 
-                    grid_product.GridLines = GridLines.Both;
-                    grid_product.HeaderStyle.Font.Bold = true;
-                     
-                    grid_product.RenderControl(htmltextwrtter);
+                GridViewRow row = grid_product.Rows[r];
+                DataRow dr = dt.NewRow();
 
-                    Response.Write(strwritter.ToString());
-                    Response.Flush();
-                    Response.End();
-                }
-            }
+                for (int i = 0; i < row.Cells.Count; i++)
+                    dr[i] = (i == 0) ? (r + 1).ToString() : HttpUtility.HtmlDecode(row.Cells[i].Text.Trim());
+
+                dt.Rows.Add(dr);
+            } 
+            dt.Rows.Add("Private Student All Dates Fees Details");
+
+            string fileName = "Private_All_DatesFeesSummary_" + ddl_year.SelectedItem.Text + ".xlsx";
+
+            ExcelExportHelper.ExportDataTableToXlsx(Response, dt, "Fees Summary", fileName);
         }
         catch (Exception ex)
         {
-            if (!(ex is System.Threading.ThreadAbortException))
-            {
-                ScriptManager.RegisterClientScriptBlock(this, this.GetType(), "ExportError", "alert('Error Exporting Data: " + ex.Message.Replace("'", "\\'") + "')", true);
-            }
+            ScriptManager.RegisterStartupScript(this, GetType(), "ExportError", "alert('Error Exporting Data: " + ex.Message.Replace("'", "\\'") + "');", true);
         }
     }
+     
     public override void VerifyRenderingInServerForm(Control control)
     {
 

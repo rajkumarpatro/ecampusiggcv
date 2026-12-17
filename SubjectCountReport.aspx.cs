@@ -1,10 +1,11 @@
 ﻿using System;
-using System.Data.SqlClient;
 using System.Data;
-using System.Web.UI.WebControls;
-using System.Web.UI;
-using System.IO;
+using System.Data.SqlClient;
 using System.Drawing;
+using System.IO;
+using System.Web;
+using System.Web.UI;
+using System.Web.UI.WebControls;
 
 public partial class SubjectCountReport : System.Web.UI.Page
 {
@@ -73,59 +74,38 @@ public partial class SubjectCountReport : System.Web.UI.Page
         
     }
 
+    protected void btn_download_Click(object sender, EventArgs e)
+    {
+        if (gv_report.Rows.Count == 0)
+        {
+            ScriptManager.RegisterStartupScript(this, GetType(), "msg", "alert('No Data Found');", true);
+            return;
+        }
+
+        DataTable dt = new DataTable();
+
+        foreach (TableCell cell in gv_report.HeaderRow.Cells)
+            dt.Columns.Add(HttpUtility.HtmlDecode(cell.Text.Trim()));
+         
+        for (int r = 0; r < gv_report.Rows.Count; r++)
+        {
+            GridViewRow row = gv_report.Rows[r];
+            DataRow dr = dt.NewRow();
+
+            for (int i = 0; i < row.Cells.Count; i++)
+                dr[i] = (i == 0) ? (r + 1).ToString() : HttpUtility.HtmlDecode(row.Cells[i].Text.Trim());
+
+            dt.Rows.Add(dr);
+        }
+
+        string fileName = "Regular_SubjectCountReport_" + DateTime.Now.ToString("yyyyMMdd_HHmm") + ".xlsx";
+
+        ExcelExportHelper.ExportDataTableToXlsx(Response, dt, "SubjectCountReport", fileName);
+    }
+
     public override void VerifyRenderingInServerForm(Control control)
     {
         /* Verifies that the control is rendered */
     }
-
-    protected void btn_download_Click(object sender, EventArgs e)
-    {
-        if (gv_report.Rows.Count > 0)
-        {
-            Response.Clear();
-            Response.Buffer = true;
-            Response.AddHeader("content-disposition", "attachment;filename=SubjectCountReport.xls");
-            Response.Charset = "";
-            Response.ContentType = "application/vnd.ms-excel";
-            using (StringWriter sw = new StringWriter())
-            {
-                HtmlTextWriter hw = new HtmlTextWriter(sw);
-
-                //To Export all pages
-                gv_report.AllowPaging = false;
-                //this.BindGrid();
-
-                gv_report.HeaderRow.BackColor = Color.White;
-                foreach (TableCell cell in gv_report.HeaderRow.Cells)
-                {
-                    cell.BackColor = gv_report.HeaderStyle.BackColor;
-                }
-                foreach (GridViewRow row in gv_report.Rows)
-                {
-                    row.BackColor = Color.White;
-                    foreach (TableCell cell in row.Cells)
-                    {
-                        if (row.RowIndex % 2 == 0)
-                        {
-                            cell.BackColor = gv_report.AlternatingRowStyle.BackColor;
-                        }
-                        else
-                        {
-                            cell.BackColor = gv_report.RowStyle.BackColor;
-                        }
-                        cell.CssClass = "textmode";
-                    }
-                }
-
-                gv_report.RenderControl(hw);
-
-                //style to format numbers to string
-                string style = @"<style> .textmode { } </style>";
-                Response.Write(style);
-                Response.Output.Write(sw.ToString());
-                Response.Flush();
-                Response.End();
-            }
-        }
-    }
+     
 }

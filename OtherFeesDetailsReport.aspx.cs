@@ -2,6 +2,8 @@
 using System.Data;
 using System.Data.SqlClient;
 using System.Globalization;
+using System.Web;
+using System.Web.UI;
 using System.Web.UI.WebControls;
 
 public partial class OtherFeesDetailsReport : System.Web.UI.Page
@@ -257,6 +259,46 @@ public partial class OtherFeesDetailsReport : System.Web.UI.Page
         lbl_message.Text = "Updated Successfully.";
 
         LoadReport();
+    }
+
+    protected void btn_download_Click(object sender, EventArgs e)
+    {
+        if (gv_report.Rows.Count == 0)
+        {
+            ScriptManager.RegisterStartupScript(this, GetType(), "msg", "alert('No Data Found');", true);
+            return;
+        }
+
+        DataTable dt = new DataTable();
+
+        foreach (TableCell cell in gv_report.HeaderRow.Cells)
+            dt.Columns.Add(HttpUtility.HtmlDecode(cell.Text.Trim()));
+
+
+        for (int r = 0; r < gv_report.Rows.Count; r++)
+        {
+            GridViewRow row = gv_report.Rows[r];
+            DataRow dr = dt.NewRow();
+
+            for (int i = 0; i < row.Cells.Count; i++)
+                dr[i] = (i == 0) ? (r + 1).ToString() : HttpUtility.HtmlDecode(row.Cells[i].Text.Trim());
+
+            dt.Rows.Add(dr);
+        }
+
+        string courseName = Request.QueryString["courseName"] ?? "Course";
+        string semester = Request.QueryString["semester"] ?? "Semester";
+        string subjectName = Request.QueryString["subjectName"] ?? "Subject";
+
+        string fileName = string.Format("{0}-{1}-{2}_{3}.xlsx",
+            courseName, semester, subjectName, DateTime.Now.ToString("yyyyMMdd_HHmm"));
+
+        ExcelExportHelper.ExportDataTableToXlsx(Response, dt, "AdmissionReport", fileName);
+    }
+    public override void VerifyRenderingInServerForm(Control control)
+    {
+        //required to avoid the runtime error "  
+        //Control 'GridView1' of type 'GridView' must be placed inside a form tag with runat=server."  
     }
 
 }

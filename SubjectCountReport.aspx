@@ -26,20 +26,20 @@
                     <div class="row">
                         <div class="mb-3 col-sm-2">
                             <label for="Mapped _Subject" class="form-label">Year </label>
-                            <asp:DropDownList ID="ddl_session" runat="server" CssClass="form-select" AutoPostBack="True"></asp:DropDownList>
+                            <asp:DropDownList ID="ddl_session" runat="server" CssClass="form-select form-select-sm" AutoPostBack="True"></asp:DropDownList>
                         </div>
 
                         <div class="mb-3 col-sm-2">
                             <label for="Mapped _Subject" class="form-label">Type <span class="text-danger">*</span> </label>
-                            <asp:DropDownList ID="ddl_type" runat="server" CssClass="form-select" AutoPostBack="True"></asp:DropDownList>
+                            <asp:DropDownList ID="ddl_type" runat="server" CssClass="form-select form-select-sm" AutoPostBack="True"></asp:DropDownList>
                         </div>
 
                         <div class="mb-3 col-sm-2">
                             <label for="Mapped _Subject" class="form-label">Semester<span class="text-danger">*</span></label>
-                            <asp:DropDownList ID="ddl_semester" runat="server" CssClass="form-select" AutoPostBack="True"></asp:DropDownList>
+                            <asp:DropDownList ID="ddl_semester" runat="server" CssClass="form-select form-select-sm" AutoPostBack="True"></asp:DropDownList>
                         </div>
 
-                        <div class="col-md-6 d-flex align-items-center gap-2">
+                        <div class="col-md-6 d-flex align-items-center gap-2 my-4">
                             <asp:Button ID="btn_submit" runat="server" Text="Submit" CssClass="mb-3 btn btn-sm btn-success" OnClick="btn_submit_Click" ValidationGroup="g1" />
                             <asp:Button ID="btn_download" runat="server" Text="Download" class="mb-3 btn btn-sm btn-danger" OnClick="btn_download_Click" />
                         </div>

@@ -24,34 +24,34 @@
                     <div class="row">
                         <div class="mb-3 col-sm-2">
                             <label class="form-label">Type (प्रवेश प्रकार)<span class="text-danger">*</span></label>
-                            <asp:DropDownList ID="ddl_admissionclasstype" runat="server" CssClass="form-select" AutoPostBack="True" OnSelectedIndexChanged="ddl_admissionclasstype_SelectedIndexChanged">
+                            <asp:DropDownList ID="ddl_admissionclasstype" runat="server" CssClass="form-select form-select-sm" AutoPostBack="True" OnSelectedIndexChanged="ddl_admissionclasstype_SelectedIndexChanged">
                             </asp:DropDownList>
                             <asp:RequiredFieldValidator ID="rfv_classtype" runat="server" ControlToValidate="ddl_admissionclasstype" InitialValue="" ErrorMessage="Select registration type." CssClass="text-danger" ValidationGroup="g1" Display="Dynamic" />
                         </div>
 
                         <div class="mb-3 col-sm-2">
                             <label class="form-label">Class (कक्षा)<span class="text-danger">*</span></label>
-                            <asp:DropDownList ID="ddl_admissionclass" runat="server" CssClass="form-select" AutoPostBack="True" OnSelectedIndexChanged="ddl_admissionclass_SelectedIndexChanged">
+                            <asp:DropDownList ID="ddl_admissionclass" runat="server" CssClass="form-select form-select-sm" AutoPostBack="True" OnSelectedIndexChanged="ddl_admissionclass_SelectedIndexChanged">
                             </asp:DropDownList>
                             <asp:RequiredFieldValidator ID="rfv_class" runat="server" ControlToValidate="ddl_admissionclass" InitialValue="" ErrorMessage="Select class." CssClass="text-danger" ValidationGroup="g1" Display="Dynamic" />
                         </div>
 
                         <div class="mb-3 col-sm-2" id="div_combination" runat="server">
                             <label class="form-label">Combination<span class="text-danger">*</span></label>
-                            <asp:DropDownList ID="ddl_combination" runat="server" CssClass="form-select">
+                            <asp:DropDownList ID="ddl_combination" runat="server" CssClass="form-select form-select-sm">
                             </asp:DropDownList>
                         </div>
 
                         <div class="mb-3 col-sm-2">
                             <label class="form-label">Semester (सेमेस्टर)<span class="text-danger">*</span></label>
-                            <asp:DropDownList ID="ddl_semester" runat="server" CssClass="form-select">
+                            <asp:DropDownList ID="ddl_semester" runat="server" CssClass="form-select form-select-sm">
                             </asp:DropDownList>
                             <asp:RequiredFieldValidator ID="rfv_semester" runat="server" ControlToValidate="ddl_semester" InitialValue="" ErrorMessage="Select semester." CssClass="text-danger" ValidationGroup="g1" Display="Dynamic" />
                         </div>
 
                         <div class="mb-3 col-sm-1">
                             <label class="form-label">Year (वर्ष)<span class="text-danger">*</span></label>
-                            <asp:DropDownList ID="ddl_year" runat="server" CssClass="form-select">
+                            <asp:DropDownList ID="ddl_year" runat="server" CssClass="form-select form-select-sm">
                             </asp:DropDownList>
                             <asp:RequiredFieldValidator ID="rfv_year" runat="server" ControlToValidate="ddl_year" InitialValue="" ErrorMessage="Select year." CssClass="text-danger" ValidationGroup="g1" Display="Dynamic" />
                         </div>

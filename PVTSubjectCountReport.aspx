@@ -31,22 +31,22 @@
                     <div class="row justify-content-start align-items-start">
                         <div class="form-group form-default col-sm-2 mb-3 ">
                             <label class="form-label">Year </label>
-                            <asp:DropDownList ID="ddl_session" runat="server" CssClass="form-select" AutoPostBack="True"></asp:DropDownList>
+                            <asp:DropDownList ID="ddl_session" runat="server" CssClass="form-select form-select-sm" AutoPostBack="True"></asp:DropDownList>
                         </div>
 
                         <div class="form-group form-default col-sm-2 mb-3 ">
                             <label class="form-label">Type <span class="text-danger">*</span> </label>
-                            <asp:DropDownList ID="ddl_type" runat="server" CssClass="form-select" AutoPostBack="True"></asp:DropDownList>
+                            <asp:DropDownList ID="ddl_type" runat="server" CssClass="form-select form-select-sm" AutoPostBack="True"></asp:DropDownList>
                             <span class="form-bar"></span>
                         </div>
 
                         <div class="form-group form-default col-sm-2 mb-3 ">
                             <label class="form-label">Semester<span class="text-danger">*</span></label>
-                            <asp:DropDownList ID="ddl_semester" runat="server" CssClass="form-select" AutoPostBack="True"></asp:DropDownList>
+                            <asp:DropDownList ID="ddl_semester" runat="server" CssClass="form-select form-select-sm" AutoPostBack="True"></asp:DropDownList>
                             <span class="form-bar"></span>
                         </div>
 
-                        <div class="col-md-6  d-flex align-items-center gap-2">
+                        <div class="col-md-6  d-flex align-items-center gap-2 my-4">
                             <asp:Button ID="btn_submit" runat="server" Text="Submit" CssClass="btn btn-sm btn-success mb-3 " OnClick="btn_submit_Click" ValidationGroup="g1" />
                             <asp:Button ID="btn_download" runat="server" Text="Download" class="btn btn-sm btn-danger mb-3 " OnClick="btn_download_Click" />
                         </div>

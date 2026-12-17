@@ -76,29 +76,45 @@ public partial class SubjectCountReportDetails : System.Web.UI.Page
         }
     }
 
+    protected void btn_download_Click(object sender, EventArgs e)
+    {
+        if (gv_admission.Rows.Count == 0)
+        {
+            ScriptManager.RegisterStartupScript(this, GetType(), "msg", "alert('No Data Found');", true);
+            return;
+        }
+
+        DataTable dt = new DataTable();
+
+        foreach (TableCell cell in gv_admission.HeaderRow.Cells)
+            dt.Columns.Add(HttpUtility.HtmlDecode(cell.Text.Trim()));
+
+       
+        for (int r = 0; r < gv_admission.Rows.Count; r++)
+        {
+            GridViewRow row = gv_admission.Rows[r];
+            DataRow dr = dt.NewRow();
+
+            for (int i = 0; i < row.Cells.Count; i++)
+                dr[i] = (i == 0) ? (r + 1).ToString() : HttpUtility.HtmlDecode(row.Cells[i].Text.Trim());
+
+            dt.Rows.Add(dr);
+        }
+
+        string courseName = Request.QueryString["courseName"] ?? "Course";
+        string semester = Request.QueryString["semester"] ?? "Semester";
+        string subjectName = Request.QueryString["subjectName"] ?? "Subject";
+
+        string fileName = string.Format("{0}-{1}-{2}_{3}.xlsx",
+            courseName, semester, subjectName, DateTime.Now.ToString("yyyyMMdd_HHmm"));
+
+        ExcelExportHelper.ExportDataTableToXlsx(Response, dt, "AdmissionReport", fileName);
+    }
+    
     public override void VerifyRenderingInServerForm(Control control)
     {
         //required to avoid the runtime error "  
         //Control 'GridView1' of type 'GridView' must be placed inside a form tag with runat=server."  
     }
 
-    protected void btn_download_Click(object sender, EventArgs e)
-    {
-        Response.Clear();
-        Response.Buffer = true;
-        Response.ClearContent();
-        Response.ClearHeaders();
-        Response.Charset = "";
-        string FileName = Request.QueryString["courseName"].ToString() + "-" + Request.QueryString["semester"].ToString() + "-" + Request.QueryString["subjectName"].ToString() + ".xls";
-        StringWriter strwritter = new StringWriter();
-        HtmlTextWriter htmltextwrtter = new HtmlTextWriter(strwritter);
-        Response.Cache.SetCacheability(HttpCacheability.NoCache);
-        Response.ContentType = "application/vnd.ms-excel";
-        Response.AddHeader("Content-Disposition", "attachment;filename=" + FileName);
-        gv_admission.GridLines = GridLines.Both;
-        gv_admission.HeaderStyle.Font.Bold = true;
-        gv_admission.RenderControl(htmltextwrtter);
-        Response.Write(strwritter.ToString());
-        Response.End();
-    }
 }

@@ -27,7 +27,7 @@
                     <div class="row justify-content-end align-items-end">
                         <div class="mb-3 col-sm-3">
                             <label class="form-label">Year<span class="text-danger">*</span></label>
-                            <asp:DropDownList ID="ddl_year" runat="server" class="form-select"></asp:DropDownList>
+                            <asp:DropDownList ID="ddl_year" runat="server" class="form-select form-select-sm"></asp:DropDownList>
                         </div>
                         <div class="mb-3 col-sm-5 d-flex align-items-center gap-2">
                             <asp:Button ID="btnsearch" runat="server" Text="SEARCH" CssClass="btn btn-sm btn-primary" OnClick="btnsearch_Click" />
@@ -50,25 +50,17 @@
                                                 <ItemTemplate>
                                                     <%# Container.DataItemIndex + 1 %>
                                                 </ItemTemplate>
-                                            </asp:TemplateField>
-
-                                            <%-- Index 1: DATE --%>
+                                            </asp:TemplateField> 
                                             <asp:TemplateField HeaderText="DATE">
                                                 <HeaderStyle Width="110px" CssClass="bg-azure-lt text-white text-center" />
                                                 <ItemStyle Width="110px" CssClass="text-center" />
                                                 <ItemTemplate>
-                                                    <a href='AdmissionDateWiseFeesDetails.aspx?dt=<%# Eval("FEES_DATE","{0:dd-MM-yyyy}") %>' style="color: blue; display: inline-block;">
-                                                        <%# Eval("FEES_DATE","{0:dd-MM-yyyy}") %>
-                                                    </a>
+                                                    <asp:HyperLink ID="lnkDate" runat="server" NavigateUrl='<%# "PVTAdmissionDateWiseFeesDetails.aspx?dt=" + Eval("FEES_DATE","{0:dd-MM-yyyy}") %>' Text='<%# Eval("FEES_DATE","{0:dd-MM-yyyy}") %>' ForeColor="Blue" />
                                                 </ItemTemplate>
-                                            </asp:TemplateField>
-
-                                            <%-- Index 2: STUDENT --%>
+                                            </asp:TemplateField> 
                                             <asp:BoundField DataField="STUDENT" HeaderText="STUDENT">
                                                 <HeaderStyle Width="150px" />
-                                            </asp:BoundField>
-
-                                            <%-- Index 3-6: Govt Fees --%>
+                                            </asp:BoundField> 
                                             <asp:BoundField DataField="TF" HeaderText="TF">
                                                 <ItemStyle BackColor="#B7E8FF" />
                                             </asp:BoundField>
@@ -80,9 +72,7 @@
                                             </asp:BoundField>
                                             <asp:BoundField DataField="ST" HeaderText="ST">
                                                 <ItemStyle BackColor="#B7E8FF" />
-                                            </asp:BoundField>
-
-                                            <%-- Index 7-26: All Other Heads --%>
+                                            </asp:BoundField> 
                                             <asp:BoundField DataField="UNI" HeaderText="UNI">
                                                 <ItemStyle BackColor="#FFC6C6" />
                                             </asp:BoundField>
@@ -148,9 +138,7 @@
                                             </asp:BoundField>
                                             <asp:BoundField DataField="PHD" HeaderText="PHD">
                                                 <ItemStyle BackColor="#FFC6C6" />
-                                            </asp:BoundField>
-
-                                            <%-- Index 27: TOTAL --%>
+                                            </asp:BoundField> 
                                             <asp:BoundField DataField="TOTAL" HeaderText="TOTAL" />
                                         </Columns>
                                         <FooterStyle BackColor="Maroon" ForeColor="White" Font-Bold="true" />

@@ -24,18 +24,18 @@
             <div class="card mb-3 mx-2">
                 <div class="card-body">
                     <div class="row justify-content-end">
-                        <div class="mb-3 col-sm-10">
-                            <div class="main-header pull-right">
-                                <asp:Button ID="btn_all" runat="server" Text="All" class="btn btn-primary btn-sm" OnClick="btn_all_Click" />
-                                <asp:Button ID="btn_govt" runat="server" Text="Govt" class="btn btn-succes btn-sm" OnClick="btn_govt_Click" />
-                                <asp:Button ID="btn_ngovt" runat="server" Text="Non Govt" class="btn btn-info btn-sm" OnClick="btn_ngovt_Click" />
-                                <asp:Button ID="btn_jbs" runat="server" Text="JBS / Self" class="btn btn-warning btn-sm" OnClick="btn_jbs_Click" />
-                                <asp:Button ID="btn_download" runat="server" Text="Download Excel" class="btn btn-danger btn-sm" OnClick="btn_download_Click" />
-                            </div>
-                        </div>
-                        <div class="mb-3 col-sm-2">
+                        <div class="mb-3 col-sm-6">
                             <label class="float-label">Year<span class="text-danger">*</span></label>
-                            <asp:DropDownList ID="ddl_year" runat="server" class="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddl_year_SelectedIndexChanged"></asp:DropDownList>
+                            <asp:DropDownList ID="ddl_year" runat="server" class="form-select form-select-sm" AutoPostBack="true" OnSelectedIndexChanged="ddl_year_SelectedIndexChanged"></asp:DropDownList>
+                        </div>
+                        <div class="col-sm-6 my-3">
+                            <div class="main-header pull-right">
+                                <asp:Button ID="btn_all" runat="server" Text="All" class="btn btn-primary btn-sm mb-2" OnClick="btn_all_Click" />
+                                <asp:Button ID="btn_govt" runat="server" Text="Govt" class="btn btn-succes btn-sm mb-2" OnClick="btn_govt_Click" />
+                                <asp:Button ID="btn_ngovt" runat="server" Text="Non Govt" class="btn btn-info btn-sm mb-2" OnClick="btn_ngovt_Click" />
+                                <asp:Button ID="btn_jbs" runat="server" Text="JBS / Self" class="btn btn-warning btn-sm mb-2" OnClick="btn_jbs_Click" />
+                                <asp:Button ID="btn_download" runat="server" Text="Download Excel" class="btn btn-danger btn-sm mb-2" OnClick="btn_download_Click" />
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -47,35 +47,28 @@
                         <div class="col-md-12">
                             <div id="advanced-table">
                                 <div class="table-responsive" style="width: 100%; font-size: 11px; height: 650px; overflow-x: auto; border-radius: 5px;" tabindex="0">
-                                    <asp:GridView ID="grid_product" runat="server" AutoGenerateColumns="False"
-                                        CssClass="table table-vcenter table-selectable" HeaderStyle-CssClass="bg-azure-lt text-white"
-                                        Width="100%" ShowFooter="True">
-
-                                        <Columns>
-                                            <%-- Index 0: SN --%>
+                                    <asp:GridView ID="grid_product" runat="server" AutoGenerateColumns="False" CssClass="table table-vcenter table-selectable"
+                                        HeaderStyle-CssClass="bg-azure-lt text-white" Width="100%" ShowFooter="True"> 
+                                        <Columns> 
                                             <asp:TemplateField HeaderText="SN">
                                                 <HeaderStyle CssClass="bg-azure-lt text-white text-center" />
                                                 <ItemStyle CssClass="bg-indigo-lt text-dark text-center fw-bold" />
                                                 <ItemTemplate>
                                                     <%# Container.DataItemIndex + 1 %>
                                                 </ItemTemplate>
-                                            </asp:TemplateField>
-
-                                            <asp:BoundField DataField="ROLL_NUMBER" HeaderText="Roll No" Visible="false" />
-
-                                            <asp:BoundField DataField="STUDENT_NAME" HeaderText="Student Name" />
-                                            <asp:BoundField DataField="FATHERNAME" HeaderText="Father Name" />
-                                            <asp:TemplateField HeaderText="Gender">
+                                            </asp:TemplateField>  
+                                            <asp:BoundField DataField="CourseName" HeaderText="COURSE" />
+                                            <asp:BoundField DataField="SEMESTER" HeaderText="SEM" />
+                                            <asp:BoundField DataField="STUDENT_NAME" HeaderText="STUDENT NAME" />
+                                            <asp:BoundField DataField="FATHERNAME" HeaderText="FATHER NAME" />
+                                            <asp:TemplateField HeaderText="GENDER">
                                                 <ItemTemplate>
                                                     <span class='badge <%# Eval("GENDER").ToString() == "MALE" ? "bg-info" : "bg-danger" %> text-dark'>
                                                         <%# Eval("GENDER") %>
                                                     </span>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
-                                            <asp:BoundField DataField="CourseName" HeaderText="Course" />
-                                            <asp:BoundField DataField="SEMESTER" HeaderText="Sem" />
-                                            <asp:BoundField DataField="TRANSACTIONID" HeaderText="Transaction ID" />
-
+                                            <asp:BoundField DataField="TRANSACTIONID" HeaderText="TRANSACTION ID" /> 
                                             <asp:BoundField DataField="TF" HeaderText="TF">
                                                 <ItemStyle BackColor="#B7E8FF" />
                                             </asp:BoundField>
@@ -90,8 +83,7 @@
                                             </asp:BoundField>
                                             <asp:BoundField DataField="GOVT" HeaderText="Govt Total">
                                                 <ItemStyle BackColor="#96DCFF" Font-Bold="true" />
-                                            </asp:BoundField>
-
+                                            </asp:BoundField> 
                                             <asp:BoundField DataField="UNI" HeaderText="UNI">
                                                 <ItemStyle BackColor="#FFC6C6" />
                                             </asp:BoundField>
@@ -145,31 +137,27 @@
                                             </asp:BoundField>
                                             <asp:BoundField DataField="NONGOVT" HeaderText="Non-Govt Total">
                                                 <ItemStyle BackColor="#FFA8A8" Font-Bold="true" />
-                                            </asp:BoundField>
-
+                                            </asp:BoundField> 
                                             <asp:BoundField DataField="JBS" HeaderText="JBS">
                                                 <ItemStyle BackColor="#FFD595" />
                                             </asp:BoundField>
-                                            <asp:BoundField DataField="MIGRATION" HeaderText="MIGRATION">
+                                            <asp:BoundField DataField="MIGRATION" HeaderText="Migration">
                                                 <ItemStyle BackColor="#FFD595" />
                                             </asp:BoundField>
                                             <asp:BoundField DataField="SELF" HeaderText="SELF">
                                                 <ItemStyle BackColor="#CDCDCD" />
                                             </asp:BoundField>
-                                            <asp:BoundField DataField="JBS_SELF_AUTO" HeaderText="JBS/Self Total">
+                                            <asp:BoundField DataField="JBS_SELF_AUTO" HeaderText="JBS/SELF Total">
                                                 <ItemStyle BackColor="#FFC266" Font-Bold="true" />
-                                            </asp:BoundField>
-
+                                            </asp:BoundField> 
                                             <asp:BoundField DataField="OTHER" HeaderText="OTHER">
                                                 <ItemStyle BackColor="#FFC6C6" />
                                             </asp:BoundField>
-                                            <asp:BoundField DataField="PHD" HeaderText="PHD" Visible="">
+                                            <asp:BoundField DataField="PHD" HeaderText="PHD" Visible="false">
                                                 <ItemStyle BackColor="#FFC6C6" />
-                                            </asp:BoundField>
-
+                                            </asp:BoundField> 
                                             <asp:BoundField DataField="TOTAL" HeaderText="TOTAL" />
-                                        </Columns>
-
+                                            <asp:BoundField DataField="FEES_DATE" HeaderText="FEES_DATE" DataFormatString="{0:dd-MM-yyyy}" HtmlEncode="false" /> </Columns> 
                                         <FooterStyle BackColor="Maroon" ForeColor="White" Font-Bold="true" />
                                     </asp:GridView>
                                 </div>

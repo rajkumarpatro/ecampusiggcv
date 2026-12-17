@@ -26,12 +26,12 @@
 
                 <div class="col-md-2">
                     <label>Fees Type</label>
-                    <asp:DropDownList ID="ddl_fees_type" runat="server" CssClass="form-select mb-3"></asp:DropDownList>
+                    <asp:DropDownList ID="ddl_fees_type" runat="server" CssClass="form-select form-select-sm mb-3"></asp:DropDownList>
                 </div>
 
                 <div class="col-md-2">
                     <label>Fees Category</label>
-                    <asp:DropDownList ID="ddl_fees_fund_name" runat="server" CssClass="form-select mb-3">
+                    <asp:DropDownList ID="ddl_fees_fund_name" runat="server" CssClass="form-select form-select-sm mb-3">
                         <asp:ListItem Text="All" Value=""></asp:ListItem>
                         <asp:ListItem Text="GOVT" Value="GOVT"></asp:ListItem>
                         <asp:ListItem Text="NON GOVT" Value="NON GOVT"></asp:ListItem>
@@ -45,28 +45,29 @@
 
                 <div class="col-md-2">
                     <label>Is Settled</label>
-                    <asp:DropDownList ID="dll_Adjusted" runat="server" CssClass="form-select mb-3">
+                    <asp:DropDownList ID="dll_Adjusted" runat="server" CssClass="form-select form-select-sm mb-3">
                         <asp:ListItem Text="All" Value=""></asp:ListItem>
                         <asp:ListItem Text="Settled" Value="1"></asp:ListItem>
                         <asp:ListItem Text="Unsettled" Value="0"></asp:ListItem>
                     </asp:DropDownList>
                 </div>
 
-                <div class="col-md-2">
+                <div class="col-md-1">
                     <label>From Date</label>
-                    <asp:TextBox ID="txt_from_date" Format="dd-MM-yyyy" runat="server" class="form-control mb-3" MaxLength="10"></asp:TextBox>
+                    <asp:TextBox ID="txt_from_date" Format="dd-MM-yyyy" runat="server" class="form-control form-select-sm mb-3" MaxLength="10"></asp:TextBox>
                     <asp:CalendarExtender ID="CalendarExtender1" runat="server" Enabled="True" TargetControlID="txt_from_date" Format="dd-MM-yyyy"></asp:CalendarExtender>
                 </div>
 
-                <div class="col-md-2">
+                <div class="col-md-1">
                     <label>To Date</label>
-                    <asp:TextBox ID="txt_to_date" Format="dd-MM-yyyy" runat="server" class="form-control mb-3" MaxLength="10"></asp:TextBox>
+                    <asp:TextBox ID="txt_to_date" Format="dd-MM-yyyy" runat="server" class="form-control form-select-sm mb-3" MaxLength="10"></asp:TextBox>
                     <asp:CalendarExtender ID="CalendarExtender" runat="server" Enabled="True" TargetControlID="txt_to_date" Format="dd-MM-yyyy"></asp:CalendarExtender>
                 </div>
 
-                <div class="col-md-2">
+                <div class="col-md-4 my-4">
                     <asp:Button ID="btn_search" runat="server" Text="Search" ValidationGroup="g1" CssClass="btn btn-success btn-sm has-ripple" OnClick="btn_search_Click" />
                     <asp:Button ID="btn_reset" runat="server" Text="Reset" CssClass="btn btn-primary btn-sm has-ripple" OnClick="btn_reset_Click" />
+                    <asp:Button ID="btn_download" runat="server" Text="Download Excel" class="btn btn-sm btn-primary has-ripple" OnClick="btn_download_Click" />
                 </div>
 
             </div>

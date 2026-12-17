@@ -53,46 +53,21 @@ public partial class AdmissionAllDatesFeesReport : System.Web.UI.Page
                 grid_product.FooterRow.Cells[0].Text = "TOTAL";
 
                 Dictionary<string, int> columnMap = new Dictionary<string, int>()
-{
-    { "TF", 8 },
-    { "LAB", 9 },
-    { "AD", 10 },
-    { "ST", 11 },
-    { "GOVT", 12 },
-    { "UNI", 13 },
-    { "PF", 14 },
-    { "AF", 15 },
-    { "SPORTS", 16 },
-    { "DEV", 17 },
-    { "PBF", 18 },
-    { "CR", 19 },
-    { "LIB", 20 },
-    { "PWF", 21 },
-    { "ID", 22 },
-    { "CYC", 23 },
-    { "IEF", 24 },
-    { "CM", 25 },
-    { "PW", 26 },
-    { "REDCROSS", 27 },
-    { "PROS", 28 },
-    { "MED", 29 },
-    { "NONGOVT", 30 },
-    { "JBS", 31 },
-    { "MIGRATION", 32 },
-    { "SELF", 33 },
-    { "JBS_SELF_AUTO", 34 },
-    { "OTHER", 35 },
-    { "PHD", 36 },
-    { "TOTAL", 37 }
-};
+                {
+                    { "TF", 8 },{ "LAB", 9 },{ "AD", 10 },{ "ST", 11 },{ "GOVT", 12 },
+                    { "UNI", 13 },{ "PF", 14 },{ "AF", 15 },{ "SPORTS", 16 },{ "DEV", 17 },
+                    { "PBF", 18 },{ "CR", 19 },{ "LIB", 20 },{ "PWF", 21 },{ "ID", 22 },
+                    { "CYC", 23 },{ "IEF", 24 },{ "CM", 25 },{ "PW", 26 },{ "REDCROSS", 27 },
+                    { "PROS", 28 },{ "MED", 29 },{ "NONGOVT", 30 },{ "JBS", 31 },{ "MIGRATION", 32 },
+                    { "SELF", 33 },{ "JBS_SELF_AUTO", 34 },{ "OTHER", 35 },{ "PHD", 36 },{ "TOTAL", 37 }
+                };
 
                 foreach (KeyValuePair<string, int> item in columnMap)
                 {
                     if (dt_data.Columns.Contains(item.Key) && item.Value < grid_product.FooterRow.Cells.Count)
                     {
                         object sum = dt_data.Compute("SUM(" + item.Key + ")", "");
-                        grid_product.FooterRow.Cells[item.Value].Text =
-                            (sum == DBNull.Value || sum == null) ? "0" : Convert.ToDecimal(sum).ToString("0");
+                        grid_product.FooterRow.Cells[item.Value].Text = (sum == DBNull.Value || sum == null) ? "0" : Convert.ToDecimal(sum).ToString("0");
                     }
                 }
             }
@@ -171,9 +146,6 @@ public partial class AdmissionAllDatesFeesReport : System.Web.UI.Page
         }
     }
 
-    public override void VerifyRenderingInServerForm(Control control)
-    {
-    }
 
     protected void btn_download_Click(object sender, EventArgs e)
     {
@@ -181,46 +153,35 @@ public partial class AdmissionAllDatesFeesReport : System.Web.UI.Page
         {
             GetData();
 
-            Response.Clear();
-            Response.Buffer = true;
-            Response.ClearContent();
-            Response.ClearHeaders();
-            Response.Charset = "";
+            DataTable dt = new DataTable();
 
-            string FileName = "RegularDatesFeesSummary_" + ddl_year.SelectedItem.Text + ".xls";
+            foreach (TableCell cell in grid_product.HeaderRow.Cells)
+                dt.Columns.Add(HttpUtility.HtmlDecode(cell.Text.Trim()));
 
-            using (StringWriter strwritter = new StringWriter())
+            foreach (GridViewRow row in grid_product.Rows)
             {
-                using (HtmlTextWriter htmltextwrtter = new HtmlTextWriter(strwritter))
-                {
-                    Response.Cache.SetCacheability(HttpCacheability.NoCache);
-                    Response.ContentType = "application/vnd.ms-excel";
-                    Response.AddHeader("Content-Disposition", "attachment;filename=" + FileName);
+                DataRow dr = dt.NewRow();
 
-                    htmltextwrtter.Write("<table style='width:100%; border:0;'>");
-                    htmltextwrtter.Write("<tr><td colspan='37' align='center' style='font-size:16px; font-weight:bold;'>Regular Student All Dates Fees Details</td></tr>");
-                    htmltextwrtter.Write("<tr><td colspan='37' align='right' style='font-size:11px; font-weight:bold;'>Download Date: " + DateTime.Now.ToString("dd-MM-yyyy HH:mm:ss") + "</td></tr>");
-                    htmltextwrtter.Write("<tr><td colspan='37'></td></tr>"); // Blank Row
-                    htmltextwrtter.Write("</table>");
+                for (int i = 0; i < row.Cells.Count; i++)
+                    dr[i] = HttpUtility.HtmlDecode(row.Cells[i].Text.Trim());
 
-                    grid_product.GridLines = GridLines.Both;
-                    grid_product.HeaderStyle.Font.Bold = true;
+                dt.Rows.Add(dr);
+            } 
+            dt.Rows.Add("Regular Student All Dates Fees Details");
 
-                    grid_product.RenderControl(htmltextwrtter);
+            string fileName = "Regular_All_DatesFeesSummary_" + ddl_year.SelectedItem.Text + ".xlsx";
 
-                    Response.Write(strwritter.ToString());
-                    Response.Flush();
-                    Response.End();
-                }
-            }
+            ExcelExportHelper.ExportDataTableToXlsx(Response, dt, "Fees Summary", fileName);
         }
         catch (Exception ex)
         {
-            if (!(ex is System.Threading.ThreadAbortException))
-            {
-                ScriptManager.RegisterClientScriptBlock(this, this.GetType(), "ExportError", "alert('Error Exporting Data: " + ex.Message.Replace("'", "\\'") + "')", true);
-            }
+            ScriptManager.RegisterStartupScript(this, GetType(), "ExportError", "alert('Error Exporting Data: " + ex.Message.Replace("'", "\\'") + "');", true);
         }
+    }
+
+
+    public override void VerifyRenderingInServerForm(Control control)
+    {
     }
 
 }
